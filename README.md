@@ -85,7 +85,7 @@ Precedence: 1=loosest
 
 | Kind | Syntax | Produces |
 |---|---|---|
-| number | 42 (int), 3.14 (float) | [what runtime value] |
+| number | 42 (int), 3.14 (float), -42 and -3.14 (negative) | [what runtime value] |
 | string | "Uy, Philippines!" | [what runtime value] |
 | boolean | omsim = true, nonsince = false | [what runtime value] |
 | null/None | waley | [what runtime value] |
@@ -104,7 +104,7 @@ Precedence: 1=loosest
 - Line comments: `SKL; This is a line comment.`
 - Block comments: `SKL: This is a block comment. :IYKYK` (an unclosed block comment is a lexical error)
 - Nesting: not supported
-- Harness note: comment_prefix in tests/lab*/manifest.json is set to the token above.
+- Harness note: lab 1 and lab 2 use sidecar mode, so no comment_prefix is set in their manifests.
 
 ## Whitespace and termination
 
@@ -172,9 +172,9 @@ factor        → exponent ( ( "/" | "*" | "%" ) exponent )*
 exponent      → unary "^" exponent | unary
 unary         → ( "!" | "mama_mo" ) unary | index
 index         → primary ( "[" expression "]" )*
-primary       → NUMBER_FLOAT | NUMBER_INT | STRING | IDENTIFIER | "omsim" | "nonsince" | "waley"
+primary       → "-"? ( NUMBER_FLOAT | NUMBER_INT ) | STRING | IDENTIFIER | "omsim" | "nonsince" | "waley"
                 | func_call | input | "(" expression ")"
-func_call      → "yoohoo" IDENTIFIER "(" arguments? ")"
+func_call     → "yoohoo" IDENTIFIER "(" arguments? ")"
 arguments     → expression ( "," expression )*
 input         → "sabihinmona" "(" expression? ")"
 ```
@@ -187,7 +187,7 @@ input         → "sabihinmona" "(" expression? ")"
 
 - Groupings print as: `(grp (+ 4 5))` 
 - Indexing prints as: `(index a 0)`
-- Numbers print as: int `4` and float `4.0`
+- Numbers print as: int `4` and float `4.0`, negatives as `-4` and `-4.0`
 - Strings print in double quotes, with `\"`, `\\`, and line breaks (`\n`) escaped
 - File splitting: an expression ends at `;;`, a block at `}`. `--parse` prints one line per top-level declaration or statement.
 - An empty or comment-only file is valid: it prints nothing and exits 0
@@ -247,7 +247,7 @@ true.]
 Message format:
 
 ```
-[one real static error]
+lab2: [line 1] Error at ';;': Expect expression
 [one real runtime error]
 ```
 
@@ -277,44 +277,131 @@ tests/lab0
   tests/lab0/hello.bro
 
 tests/lab1
+  tests/lab1/comments
+    tests/lab1/comments/block_comment_at_eof_in_scanner.filo
+    tests/lab1/comments/line_comment_at_eof_in_scanner.filo
+    tests/lab1/comments/unterminated_block_comment_in_scanner.filo
+  tests/lab1/declarations
+    tests/lab1/declarations/function_declaration_in_scanner.filo
+    tests/lab1/declarations/variable_declaration_in_scanner.filo
+  tests/lab1/empty
+    tests/lab1/empty/empty.filo
+  tests/lab1/invalid_characters
+    tests/lab1/invalid_characters/invalid_ampersand_in_scanner.filo
+    tests/lab1/invalid_characters/invalid_atsign_in_scanner.filo
+    tests/lab1/invalid_characters/invalid_backtick_in_scanner.filo
+    tests/lab1/invalid_characters/invalid_colon_in_scanner.filo
+    tests/lab1/invalid_characters/invalid_dollar_in_scanner.filo
+    tests/lab1/invalid_characters/invalid_numsign_in_scanner.filo
+    tests/lab1/invalid_characters/invalid_questionmark_in_scanner.filo
+    tests/lab1/invalid_characters/invalid_semicolon_in_scanner.filo
+    tests/lab1/invalid_characters/invalid_tilde_in_scanner.filo
+    tests/lab1/invalid_characters/invalid_verbar_in_scanner.filo
+  tests/lab1/keywords
+    tests/lab1/keywords/conditional_keyword_in_scanner.filo
+    tests/lab1/keywords/func_keyword_in_scanner.filo
+    tests/lab1/keywords/identifier_before_terminator_in_scanner.filo
+    tests/lab1/keywords/identifier_in_scanner.filo
+    tests/lab1/keywords/logical_keyword_in_scanner.filo
+    tests/lab1/keywords/loops_keyword_in_scanner.filo
+    tests/lab1/keywords/null_keyword_in_scanner.filo
+    tests/lab1/keywords/vardecl_keyword_in_scanner.filo
+  tests/lab1/multi_line_inputs
+    tests/lab1/multi_line_inputs/multi_line_in_scanner.filo
+  tests/lab1/numbers
+    tests/lab1/numbers/float_followed_by_char_in_scanner.filo
+    tests/lab1/numbers/float_in_scanner.filo
+    tests/lab1/numbers/integer_followed_by_char_in_scanner.filo
+    tests/lab1/numbers/integer_in_scanner.filo
+    tests/lab1/numbers/invalid_numbers_in_scanner.filo
+    tests/lab1/numbers/numbers.filo
+  tests/lab1/operators
+    tests/lab1/operators/arithmetic
+      tests/lab1/operators/arithmetic/add_operator_in_scanner.filo
+      tests/lab1/operators/arithmetic/div_operator_in_scanner.filo
+      tests/lab1/operators/arithmetic/exponent_operator_in_scanner.filo
+      tests/lab1/operators/arithmetic/modulo_operator_in_scanner.filo
+      tests/lab1/operators/arithmetic/mult_operator_in_scanner.filo
+      tests/lab1/operators/arithmetic/sub_operator_in_scanner.filo
+    tests/lab1/operators/assignment
+      tests/lab1/operators/assignment/equals_operator_in_scanner.filo
+      tests/lab1/operators/assignment/not_equals_operator_in_scanner.filo
+    tests/lab1/operators/block_delimiters
+      tests/lab1/operators/block_delimiters/curlyL_operator_in_scanner.filo
+      tests/lab1/operators/block_delimiters/curlyR_operator_in_scanner.filo
+    tests/lab1/operators/grouping_delimiters
+      tests/lab1/operators/grouping_delimiters/parenL_operator_in_scanner.filo
+      tests/lab1/operators/grouping_delimiters/parenR_operator_in_scanner.filo
+    tests/lab1/operators/literal_delimiters
+      tests/lab1/operators/literal_delimiters/bracketL_operator_in_scanner.filo
+      tests/lab1/operators/literal_delimiters/bracketR_operator_in_scanner.filo
+    tests/lab1/operators/relational
+      tests/lab1/operators/relational/equalEqual_in_scanner.filo
+      tests/lab1/operators/relational/greaterEqual_in_scanner.filo
+      tests/lab1/operators/relational/greater_in_scanner.filo
+      tests/lab1/operators/relational/lessEqual_in_scanner.filo
+      tests/lab1/operators/relational/less_in_scanner.filo
+      tests/lab1/operators/relational/notEqual_in_scanner.filo
+    tests/lab1/operators/all_operators.filo
   tests/lab1/strings
     tests/lab1/strings/escapes.filo
+    tests/lab1/strings/multi_line_string.filo
     tests/lab1/strings/unterminated.filo
-  tests/lab1/comments_at_eof.filo
-  tests/lab1/declaration.filo
-  tests/lab1/empty.filo
-  tests/lab1/keywords.filo
-  tests/lab1/numbers.filo
-  tests/lab1/operators.filo
 
 tests/lab2
   tests/lab2/associativity
     tests/lab2/associativity/arithmetic_assoc_in_parser.filo
+    tests/lab2/associativity/comparison_assoc_in_parser.filo
+    tests/lab2/associativity/logical_assoc_in_parser.filo
   tests/lab2/comments
     tests/lab2/comments/block_comment_at_eof_in_parser.filo
     tests/lab2/comments/line_comment_at_eof_in_parser.filo
   tests/lab2/empty
     tests/lab2/empty/empty.filo
   tests/lab2/groupings
+    tests/lab2/groupings/add_groupings_in_parser.filo
     tests/lab2/groupings/arithmetic_groupings_in_parser.filo
+    tests/lab2/groupings/div_groupings_in_parser.filo
+    tests/lab2/groupings/mul_groupings_in_parser.filo
+    tests/lab2/groupings/sub_groupings_in_parser.filo
+  tests/lab2/indexing
+    tests/lab2/indexing/indexing_in_parser.filo
   tests/lab2/literals
     tests/lab2/literals/bool_in_parser.filo
     tests/lab2/literals/float_in_parser.filo
     tests/lab2/literals/int_in_parser.filo
+    tests/lab2/literals/negative_number_in_parser.filo
     tests/lab2/literals/nil_in_parser.filo
+    tests/lab2/literals/string_escapes_in_parser.filo
     tests/lab2/literals/string_in_parser.filo
   tests/lab2/precedence
+    tests/lab2/precedence/logical_precedence_in_parser.filo
     tests/lab2/precedence/long_mixed_ops_in_parser.filo
     tests/lab2/precedence/precedence_in_parser.filo
   tests/lab2/rejections
+    tests/lab2/rejections/block_recovery_in_parser.filo
+    tests/lab2/rejections/closing_parenthesis_in_parser.filo
+    tests/lab2/rejections/conditional_no_braces_in_parser.filo
+    tests/lab2/rejections/double_minus_in_parser.filo
     tests/lab2/rejections/empty_assignment_in_parser.filo
+    tests/lab2/rejections/empty_index_in_parser.filo
     tests/lab2/rejections/empty_left_operand_assignment.filo
     tests/lab2/rejections/invalid_binary_in_parser.filo
     tests/lab2/rejections/logical_binary_no_left_in_parser.filo
     tests/lab2/rejections/logical_binary_no_right_in_parser.filo
+    tests/lab2/rejections/minus_before_group_in_parser.filo
+    tests/lab2/rejections/minus_no_number_in_parser.filo
+    tests/lab2/rejections/not_no_operand_in_parser.filo
     tests/lab2/rejections/unbalanced_in_parser.filo
+    tests/lab2/rejections/unclosed_index_in_parser.filo
+    tests/lab2/rejections/unclosed_parenthesis_in_parser.filo
+  tests/lab2/statements
+    tests/lab2/statements/conditional_in_parser.filo
+    tests/lab2/statements/for_loop_in_parser.filo
+    tests/lab2/statements/print_in_parser.filo
   tests/lab2/unary
     tests/lab2/unary/chained_unary_in_parser.filo
+    tests/lab2/unary/not_operator_in_parser.filo
   tests/lab2/test.filo
 ```
 
@@ -323,7 +410,9 @@ Run locally with:
 ```bash
 curl -sSL https://raw.githubusercontent.com/WhiteLicorice/cmsc-124-harness/v1.1/run_tests.py -o run_tests.py
 ./build.sh
+python3 run_tests.py tests/lab0
 python3 run_tests.py tests/lab1
+python3 run_tests.py tests/lab2
 ```
 
 ## Sample code

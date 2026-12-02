@@ -462,7 +462,7 @@ class Parser {
   }
 
   Expression _parsePrimary() {
-    // primary → NUMBER_FLOAT | NUMBER_INT | STRING | IDENTIFIER
+    // primary → "-"? ( NUMBER_FLOAT | NUMBER_INT ) | STRING | IDENTIFIER
     //            | "omsim" | "nonsince" | "waley"
     //            | func_call | input | "(" expression ")"
     // Consume literals and identifiers directly; delegate funcCall to
@@ -479,6 +479,14 @@ class Parser {
     }
 
     
+    // binary "-" is already taken by _parseTerm(), so a "-" here starts a negative number
+    if (_match([TokenType.sub])) {
+      if (_match([TokenType.number_float, TokenType.number_int])) {
+        return Literal(-(_previous().literal as num));
+      }
+      throw ParseError(_peek(), "Expect number after '${TokenType.sub.lexeme}'");
+    }
+
     if (_match([TokenType.number_float,
     TokenType.number_int,
     TokenType.string
