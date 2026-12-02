@@ -66,9 +66,9 @@ class ASTPrinter() {
             
             case CondStatement node:
             /*
-              "pwidi" "(" expression ")" statement
-              ( "piro" "(" expression ")" statement )*
-              ( "dipindi" statement )?
+              "pwidi" "(" expression ")" block
+              ( "piro" "(" expression ")" block )*
+              ( "dipindi" block )?
             */
                 final parts = <String>[];
                 for (var i = 0; i < node.branches.length; i++) {

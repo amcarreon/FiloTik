@@ -149,9 +149,9 @@ statement     → expr_stmt
                 | block
 expr_stmt     → expression ";;"
 print_stmt    → "imnida" expression ";;"
-cond_stmt     → "pwidi" "(" expression ")" statement
-                ( "piro" "(" expression ")" statement )*
-                ( "dipindi" statement )?
+cond_stmt     → "pwidi" "(" expression ")" block
+                ( "piro" "(" expression ")" block )*
+                ( "dipindi" block )?
 while_stmt    → "whiletch" "(" expression ")" statement
 for_stmt      → "forda" "(" ( var_decl | expr_stmt | ";;" )
                  expression? ";;" expression? ")" statement
@@ -226,7 +226,7 @@ true.]
 ### Control flow and functions
 
 - Logical operators return: booleans
-- Dangling else binds to: [which if]
+- Dangling else binds to: cannot occur, `pwidi`, `piro`, and `dipindi` bodies must be blocks (`{ }`)
 - Closure capture of a loop variable: [per iteration, or shared]
 - Function with no return statement produces: [value]
 - Arity mismatch: [message and exit code]

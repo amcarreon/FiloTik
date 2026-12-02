@@ -1,0 +1,3 @@
+(cond (pwidi a (block (cond (pwidi b (block 1))))) (dipindi (block 2)))
+(cond (pwidi a (block (cond (pwidi b (block 1)) (dipindi (block 2))))))
+(cond (pwidi a (block)) (piro b (block 1)) (dipindi (block 2)))

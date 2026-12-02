@@ -111,9 +111,7 @@ class Parser {
 
     _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after parameters");
 
-    _consume(TokenType.curlyL, "Expect '${TokenType.curlyL.lexeme}' before function block");
-    
-    final body = BlockStatement(_parseBlock());
+    final body = _parseBlock();
     
     return FuncDeclaration(name, params, body);
   }
@@ -163,7 +161,7 @@ class Parser {
       return ContStatement();
     }
     
-    if (_match([TokenType.curlyL])) return BlockStatement(_parseBlock());
+    if (_check(TokenType.curlyL)) return _parseBlock();
 
     return _parseExprStatement();
   }
@@ -186,9 +184,9 @@ class Parser {
   }
 
   Statement _parseCond() {
-    /* cond_stmt  → "pwidi" "(" expression ")" statement
-                  ( "piro" "(" expression ")" statement )*
-                  ( "dipindi" statement )?
+    /* cond_stmt  → "pwidi" "(" expression ")" block
+                  ( "piro" "(" expression ")" block )*
+                  ( "dipindi" block )?
     */
     _consume(TokenType.parenL, "Expect '${TokenType.parenL.lexeme}' after '${TokenType.condIf.lexeme}'");
     
@@ -196,7 +194,7 @@ class Parser {
 
     _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after condition");
 
-    final elifBranches = <(Expression, Statement)>[(condition, _parseStatement()),];
+    final elifBranches = <(Expression, Statement)>[(condition, _parseBlock()),];
     while (_match([TokenType.condIfelse])) {
       _consume(TokenType.parenL, "Expect '${TokenType.parenL.lexeme}' after '${TokenType.condIfelse.lexeme}'");
 
@@ -204,11 +202,11 @@ class Parser {
 
       _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after condition");
 
-      elifBranches.add((nextCond, _parseStatement()));
+      elifBranches.add((nextCond, _parseBlock()));
     }
 
     Statement? elseBranch;
-    if(_match([TokenType.condElse])) elseBranch = _parseStatement();
+    if(_match([TokenType.condElse])) elseBranch = _parseBlock();
 
     return CondStatement(elifBranches, elseBranch);
   }
@@ -265,8 +263,9 @@ class Parser {
   }
 
 
-  List<Declaration> _parseBlock() {
+  BlockStatement _parseBlock() {
     // block         → "{" declaration* "}"
+    _consume(TokenType.curlyL, "Expect '${TokenType.curlyL.lexeme}' before block body");
 
     final contents = <Declaration>[];
 
@@ -281,7 +280,7 @@ class Parser {
 
     _consume(TokenType.curlyR, "Expect '${TokenType.curlyR.lexeme}' after block body");
 
-    return contents;
+    return BlockStatement(contents);
   }
   
   // expressions
