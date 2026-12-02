@@ -1,5 +1,5 @@
 import 'token.dart';
-import 'astnodes.dart';
+import 'ast_nodes.dart';
 
 class ParseError implements Exception {
   final Token token;

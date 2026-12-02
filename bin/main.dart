@@ -4,7 +4,7 @@ import 'dart:io';
 import 'token.dart';
 import 'scanner.dart';
 import 'parser.dart';
-import 'astprinter.dart';
+import 'ast_printer.dart';
 
 
 Never fail_parser(String message) {
