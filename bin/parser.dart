@@ -176,11 +176,8 @@ class Parser {
 
   Statement _parsePrint() {
     // print_stmt    → "imnida" expression ";;"
-    _consume(TokenType.parenL, "Expect '${TokenType.parenL}' after ${TokenType.funcPrint}");
-
     final expr = _parseExpression();
 
-    _consume(TokenType.parenR, "Expect '${TokenType.parenR}'");
     _consume(TokenType.termStatement, "Expect '${TokenType.termStatement}' after the statement");
 
     return PrintStatement(expr);
@@ -247,7 +244,7 @@ class Parser {
 
     Expression? step;
 
-    if (!_check(TokenType.termStatement)) step = _parseExpression();
+    if (!_check(TokenType.parenR)) step = _parseExpression();
     _consume(TokenType.parenR, "Expect '${TokenType.parenR}' after for clause");
 
     return ForStatement(init, condition, step, _parseStatement());

@@ -1,0 +1,3 @@
+(imnida (+ 1 2))
+(imnida (+ (grp 1) 2))
+(imnida (grp x))
