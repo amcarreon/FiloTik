@@ -86,7 +86,7 @@ Precedence: 1=loosest
 
 | Kind | Syntax | Produces |
 |---|---|---|
-| number | 42 (int), 3.14 (float), -42 and -3.14 (negative) | [what runtime value] |
+| number | 42 (int), 3.14 (float) | [what runtime value] |
 | string | "Uy, Philippines!" | [what runtime value] |
 | boolean | omsim = true, nonsince = false | [what runtime value] |
 | null/None | waley | [what runtime value] |
@@ -173,7 +173,7 @@ factor        → exponent ( ( "/" | "*" | "%" ) exponent )*
 exponent      → unary "^" exponent | unary
 unary         → ( "!" | "mama_mo" | "-" ) unary | index
 index         → primary ( "[" expression "]" )*
-primary       → "-"? ( NUMBER_FLOAT | NUMBER_INT ) | STRING | IDENTIFIER | "omsim" | "nonsince" | "waley"
+primary       → NUMBER_FLOAT | NUMBER_INT | STRING | IDENTIFIER | "omsim" | "nonsince" | "waley"
                 | func_call | input | "(" expression ")"
 func_call     → "yoohoo" IDENTIFIER "(" arguments? ")"
 arguments     → expression ( "," expression )*
@@ -188,8 +188,8 @@ input         → "sabihinmona" "(" expression? ")"
 
 - Groupings print as: `(grp (+ 4 5))` 
 - Indexing prints as: `(index a 0)`
-- Numbers print as: int `4` and float `4.0`, negatives as `-4` and `-4.0`
-- Negation prints as: `(- x)`. A `-` directly followed by a number is a negative literal instead, so `-4` prints as `-4` and `--4` prints as `(- -4)`
+- Numbers print as: int `4` and float `4.0`
+- Negation prints as: `(- x)`. Negative numbers are negations too, so `-4` prints as `(- 4)` and `--4` prints as `(- (- 4))`
 - Strings print in double quotes, with `\"`, `\\`, and line breaks (`\n`) escaped
 - File splitting: an expression ends at `;;`, a block at `}`. `--parse` prints one line per top-level declaration or statement.
 - An empty or comment-only file is valid: it prints nothing and exits 0
@@ -372,7 +372,6 @@ tests/lab2
     tests/lab2/literals/bool_in_parser.filo
     tests/lab2/literals/float_in_parser.filo
     tests/lab2/literals/int_in_parser.filo
-    tests/lab2/literals/negative_number_in_parser.filo
     tests/lab2/literals/nil_in_parser.filo
     tests/lab2/literals/string_escapes_in_parser.filo
     tests/lab2/literals/string_in_parser.filo
@@ -402,6 +401,7 @@ tests/lab2
   tests/lab2/unary
     tests/lab2/unary/chained_unary_in_parser.filo
     tests/lab2/unary/minus_operator_in_parser.filo
+    tests/lab2/unary/negative_number_in_parser.filo
     tests/lab2/unary/not_operator_in_parser.filo
   tests/lab2/test.filo
 ```

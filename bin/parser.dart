@@ -434,11 +434,7 @@ class Parser {
     // unary → ( "!" | "mama_mo" | "-" ) unary | index
     // If TokenType.not, logicNot, or a negating sub is present, recursively
     // parse _parseUnary(); otherwise delegate to _parseIndex().
-    // A "-" right before a number is a negative literal, so _parsePrimary() takes it.
-    final isNegativeLiteral = _check(TokenType.sub) &&
-        [TokenType.number_float, TokenType.number_int].contains(tokens[_current + 1].type);
-
-    if (!isNegativeLiteral && _match([TokenType.not, TokenType.logicNot, TokenType.sub]))
+    if (_match([TokenType.not, TokenType.logicNot, TokenType.sub]))
     {
       final operator = _previous();
       final right = _parseUnary();
@@ -466,7 +462,7 @@ class Parser {
   }
 
   Expression _parsePrimary() {
-    // primary → "-"? ( NUMBER_FLOAT | NUMBER_INT ) | STRING | IDENTIFIER
+    // primary → NUMBER_FLOAT | NUMBER_INT | STRING | IDENTIFIER
     //            | "omsim" | "nonsince" | "waley"
     //            | func_call | input | "(" expression ")"
     // Consume literals and identifiers directly; delegate funcCall to
@@ -483,11 +479,6 @@ class Parser {
     }
 
     
-    // _parseUnary() only leaves a "-" here when a number follows it
-    if (_match([TokenType.sub])) {
-      return Literal(-(_advance().literal as num));
-    }
-
     if (_match([TokenType.number_float,
     TokenType.number_int,
     TokenType.string
