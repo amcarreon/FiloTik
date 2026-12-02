@@ -131,6 +131,15 @@ const Map<String, TokenType> Keywords = {
   "nonsince": TokenType.boolFalse,
 };
 
+// reverse lookup, so error messages follow whatever the tables above say
+final Map<TokenType, String> _lexemes = {
+  for (final entry in {...Symbols, ...Keywords}.entries) entry.value: entry.key,
+};
+
+extension TokenLexeme on TokenType {
+  String get lexeme => _lexemes[this] ?? name;
+}
+
 class Token {
   final TokenType type;
   final String lexeme;
