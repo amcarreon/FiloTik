@@ -25,11 +25,11 @@ FiloTiknology (FiloTik) Language is a programming language designed specifically
 | `./run <file>` | Executes a program. Available from Lab 4. |
 | `./run --tokenize <file>` | Prints the token stream. |
 | `./run --parse <file>` | Prints the parsed tree. |
-| `./run --eval <file>` | Evaluates each expression and prints its value. |
+| `./run --eval <file>` | Evaluates each expression and prints its value.|
 | `./run` | Starts the REPL. |
 
 
-Exit codes: 0 when file was scanned clean, 65 when scanner rejected the file before running, 70 when the scan started then died.
+Exit codes: 0 when the file was accepted, 65 when the scanner or parser rejected it, 70 when the interpreter died partway through.
 
 ## File extension
 
@@ -94,14 +94,14 @@ Precedence: 1=loosest
 
 - Start characters: small or capital letters from A to Z
 - Continue characters: can contain numbers, letters, underscore (_)
-- Case-sensitive: no
+- Case-sensitive: yes
 - Cannot contain reserved keywords and whitespaces
 - Cannot contain special characters (&, $, #, @, etc.), except underscore (_)
 
 ### Comments
 
 - Line comments: `SKL; This is a line comment.`
-- Block comments: `SKL: This is a block comment. IYKYK`
+- Block comments: `SKL: This is a block comment. :IYKYK` (an unclosed block comment is a lexical error)
 - Nesting: not supported
 - Harness note: comment_prefix in tests/lab*/manifest.json is set to the token above.
 
