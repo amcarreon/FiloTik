@@ -88,19 +88,14 @@ void run(String source, bool replMode, {bool parse = false}) {
             }
         }
         if (scanner.errorFlag) {
-            if (scanner.errorTypes.contains(1)) {
-                for (final error in scanner.errorLines) {
-                    if (error.$1 == 1) {
-                        stderr.writeln('lab1: unrecognized character(s) at line ${error.$2}: ${error.$3.trimRight()}');
-                    }
-                }
-            }
-            if (scanner.errorTypes.contains(2)) {
-                for (final error in scanner.errorLines) {
-                    if (error.$1 == 2) {
-                        stderr.writeln('lab1: unterminated string(s) at line ${error.$2}: ${error.$3.trimRight()}');
-                    }
-                }
+            const errorNames = {
+                1: 'unrecognized character(s)',
+                2: 'unterminated string(s)',
+                3: 'invalid number(s)',
+                4: 'unterminated block comment(s)',
+            };
+            for (final error in scanner.errorLines) {
+                stderr.writeln('lab1: ${errorNames[error.$1]} at line ${error.$2}: ${error.$3.trimRight()}');
             }
 
             if (!replMode){
