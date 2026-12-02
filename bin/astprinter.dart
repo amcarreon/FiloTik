@@ -136,6 +136,9 @@ class ASTPrinter() {
             case Unary node:
                 return _build(node.operator.lexeme, [_expression(node.right)]);
 
+            case Index node:
+                return _build('index', [_expression(node.target), _expression(node.index)]);
+
             case Binary node:
                 return _build(node.operator.lexeme, ([_expression(node.left), _expression(node.right)]));
 

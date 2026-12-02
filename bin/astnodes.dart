@@ -124,6 +124,14 @@ class Unary extends Expression {
   Unary(this.operator, this.right);
 }
 
+class Index extends Expression {
+  final Expression target;
+  final Token bracket; // keeps the line number for runtime errors
+  final Expression index;
+
+  Index(this.target, this.bracket, this.index);
+}
+
 class Grouping extends Expression {
   final Expression expression;
 

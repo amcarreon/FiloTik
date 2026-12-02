@@ -431,10 +431,10 @@ class Parser {
   }
 
   Expression _parseUnary() {
-    // unary → "mama_mo" unary | primary
-    // If TokenType.logicNot is present, recursively parse _parseUnary();
-    // otherwise delegate to _parsePrimary().
-    if (_match([TokenType.logicNot]))
+    // unary → ( "!" | "mama_mo" ) unary | index
+    // If TokenType.not or logicNot is present, recursively parse _parseUnary();
+    // otherwise delegate to _parseIndex().
+    if (_match([TokenType.not, TokenType.logicNot]))
     {
       final operator = _previous();
       final right = _parseUnary();
@@ -442,7 +442,23 @@ class Parser {
       return Unary(operator,right);
     }
 
-    return _parsePrimary();
+    return _parseIndex();
+  }
+
+  Expression _parseIndex() {
+    // index → primary ( "[" expression "]" )*
+    // Each "[" indexes everything parsed so far, so a[0][1] is (a[0])[1].
+    var expression = _parsePrimary();
+
+    while (_match([TokenType.bracketL])) {
+      final bracket = _previous();
+      final index = _parseExpression();
+      _consume(TokenType.bracketR, "Expect '${TokenType.bracketR.lexeme}' after index");
+
+      expression = Index(expression, bracket, index);
+    }
+
+    return expression;
   }
 
   Expression _parsePrimary() {
