@@ -66,20 +66,21 @@ class Parser {
       } on ParseError catch (error) {
         errors.add(error);
         _synchronize();
+        // no open block here, so a leftover '}' must be consumed or we loop forever
+        _match([TokenType.curlyR]);
       }
     } 
     
     return Program(declarations);
   }
 
+  // skip past the next ';;', or stop before '}' so the enclosing block can close
   void _synchronize() {
-    while (!_isAtEnd() && !_check(TokenType.termStatement)) {
+    while (!_isAtEnd() && !_check(TokenType.termStatement) && !_check(TokenType.curlyR)) {
       _advance();
     }
 
-    if (!_isAtEnd()) {
-      _advance();
-    }
+    _match([TokenType.termStatement]);
   }
 
 // statements
