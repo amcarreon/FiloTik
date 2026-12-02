@@ -66,8 +66,9 @@ Precedence: 1=loosest
 
 | Operator | Category | Operands | Associativity | Precedence |
 |---|---|---|---|---|
-| Parentheses (()) | grouping | - | none | 10 |
-| Logical NOT (mama_mo) | logical | unary | right | 9 |
+| Parentheses (()) | grouping | - | none | 11 |
+| Index ([]) | indexing | postfix | left | 10 |
+| Logical NOT (!, mama_mo) | logical | unary | right | 9 |
 | Exponent (^) | arithmetic | binary | right | 8 |
 | Multiply (*), Divide (/), Modulo (%) | arithmetic | binary | left | 7 |
 | Add (+), Subtract (-) | arithmetic | binary | left | 6 |
@@ -169,7 +170,8 @@ comparison    → term ( ( ">" | ">=" | "<" | "<=" ) term )*
 term          → factor ( ( "-" | "+" ) factor )*
 factor        → exponent ( ( "/" | "*" | "%" ) exponent )*
 exponent      → unary "^" exponent | unary
-unary         → "mama_mo" unary | primary
+unary         → ( "!" | "mama_mo" ) unary | index
+index         → primary ( "[" expression "]" )*
 primary       → NUMBER_FLOAT | NUMBER_INT | STRING | IDENTIFIER | "omsim" | "nonsince" | "waley"
                 | func_call | input | "(" expression ")"
 func_call      → "yoohoo" IDENTIFIER "(" arguments? ")"
@@ -184,6 +186,7 @@ input         → "sabihinmona" "(" expression? ")"
 ```
 
 - Groupings print as: `(grp (+ 4 5))` 
+- Indexing prints as: `(index a 0)`
 - Numbers print as: int `4` and float `4.0`
 - Strings print in double quotes, with `\"`, `\\`, and line breaks (`\n`) escaped
 - File splitting: an expression ends at `;;`, a block at `}`. `--parse` prints one line per top-level declaration or statement.
