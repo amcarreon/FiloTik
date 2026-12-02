@@ -184,7 +184,10 @@ input         → "sabihinmona" "(" expression? ")"
 ```
 
 - Groupings print as: `(grp (+ 4 5))` 
-- Numbers print as: either int `(4)` and float `(4.0)`
+- Numbers print as: int `4` and float `4.0`
+- Strings print in double quotes, with `\"`, `\\`, and line breaks (`\n`) escaped
+- File splitting: an expression ends at `;;`, a block at `}`. `--parse` prints one line per top-level declaration or statement.
+- An empty or comment-only file is valid: it prints nothing and exits 0
 
 ## Semantics
 

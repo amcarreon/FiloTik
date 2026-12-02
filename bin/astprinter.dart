@@ -21,7 +21,14 @@ class ASTPrinter() {
         if (value == null) return 'waley'; // nil
         if (value is bool) return value ? 'omsim' : 'nonsince'; // true or false
         if (value is num) return value.toString(); // printing of numbers
-        if (value is String) return '"$value"'; // printing of strings
+        if (value is String) {
+            // escaped so each expression stays on one line and quotes stay unambiguous
+            final escaped = value
+                .replaceAll(r'\', r'\\')
+                .replaceAll('"', r'\"')
+                .replaceAll('\n', r'\n');
+            return '"$escaped"';
+        }
         return '$value';
     }
 

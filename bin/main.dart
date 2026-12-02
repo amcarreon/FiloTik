@@ -114,12 +114,13 @@ void run(String source, bool replMode, {bool parse = false}) {
                     stderr.writeln('lab2: $error');
                 }
                 if (!replMode) fail_parser('parsing failed.');
-            } else {
+            } else if (program.declarations.isNotEmpty) {
                 stdout.writeln(ASTPrinter().print(program));
             }
         }
 
     } catch (error) {
-        stderr.write('lab1: $error');
+        stderr.writeln('internal error: $error');
+        if (!replMode) exit(70);
     }
 }
