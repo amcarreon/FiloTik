@@ -69,6 +69,7 @@ Precedence: 1=loosest
 | Parentheses (()) | grouping | - | none | 11 |
 | Index ([]) | indexing | postfix | left | 10 |
 | Logical NOT (!, mama_mo) | logical | unary | right | 9 |
+| Negation (-) | arithmetic | unary | right | 9 |
 | Exponent (^) | arithmetic | binary | right | 8 |
 | Multiply (*), Divide (/), Modulo (%) | arithmetic | binary | left | 7 |
 | Add (+), Subtract (-) | arithmetic | binary | left | 6 |
@@ -170,7 +171,7 @@ comparison    → term ( ( ">" | ">=" | "<" | "<=" ) term )*
 term          → factor ( ( "-" | "+" ) factor )*
 factor        → exponent ( ( "/" | "*" | "%" ) exponent )*
 exponent      → unary "^" exponent | unary
-unary         → ( "!" | "mama_mo" ) unary | index
+unary         → ( "!" | "mama_mo" | "-" ) unary | index
 index         → primary ( "[" expression "]" )*
 primary       → "-"? ( NUMBER_FLOAT | NUMBER_INT ) | STRING | IDENTIFIER | "omsim" | "nonsince" | "waley"
                 | func_call | input | "(" expression ")"
@@ -188,6 +189,7 @@ input         → "sabihinmona" "(" expression? ")"
 - Groupings print as: `(grp (+ 4 5))` 
 - Indexing prints as: `(index a 0)`
 - Numbers print as: int `4` and float `4.0`, negatives as `-4` and `-4.0`
+- Negation prints as: `(- x)`. A `-` directly followed by a number is a negative literal instead, so `-4` prints as `-4` and `--4` prints as `(- -4)`
 - Strings print in double quotes, with `\"`, `\\`, and line breaks (`\n`) escaped
 - File splitting: an expression ends at `;;`, a block at `}`. `--parse` prints one line per top-level declaration or statement.
 - An empty or comment-only file is valid: it prints nothing and exits 0
@@ -382,15 +384,13 @@ tests/lab2
     tests/lab2/rejections/block_recovery_in_parser.filo
     tests/lab2/rejections/closing_parenthesis_in_parser.filo
     tests/lab2/rejections/conditional_no_braces_in_parser.filo
-    tests/lab2/rejections/double_minus_in_parser.filo
     tests/lab2/rejections/empty_assignment_in_parser.filo
     tests/lab2/rejections/empty_index_in_parser.filo
     tests/lab2/rejections/empty_left_operand_assignment.filo
     tests/lab2/rejections/invalid_binary_in_parser.filo
     tests/lab2/rejections/logical_binary_no_left_in_parser.filo
     tests/lab2/rejections/logical_binary_no_right_in_parser.filo
-    tests/lab2/rejections/minus_before_group_in_parser.filo
-    tests/lab2/rejections/minus_no_number_in_parser.filo
+    tests/lab2/rejections/minus_no_operand_in_parser.filo
     tests/lab2/rejections/not_no_operand_in_parser.filo
     tests/lab2/rejections/unbalanced_in_parser.filo
     tests/lab2/rejections/unclosed_index_in_parser.filo
@@ -401,6 +401,7 @@ tests/lab2
     tests/lab2/statements/print_in_parser.filo
   tests/lab2/unary
     tests/lab2/unary/chained_unary_in_parser.filo
+    tests/lab2/unary/minus_operator_in_parser.filo
     tests/lab2/unary/not_operator_in_parser.filo
   tests/lab2/test.filo
 ```
@@ -445,4 +446,4 @@ approval of your own work.]
 |---|---|
 | Lab 1 | added scanner |
 | Lab 2 | added grammar, added parser, added ast printer |
-| Lab 3 | |
+| Lab 3 | added unary negation (`-x`, `-(4 + 5)`) |
