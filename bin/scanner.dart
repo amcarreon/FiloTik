@@ -210,7 +210,8 @@ class Scanner {
             _advance(); // consume closing "
             // remove thee quotes and turn supported escape sequences into values
             // one pass, so a backslash from \\ is not reused to form another escape
-            final value = source.substring(start + 1, column - 1).replaceAllMapped(
+            // a Windows line break (\r\n) counts as one \n, so the value is the same on every OS
+            final value = source.substring(start + 1, column - 1).replaceAll('\r\n', '\n').replaceAllMapped(
                 RegExp(r'\\(["\\n])'),
                 (match) => match[1] == 'n' ? '\n' : match[1]!,
             );

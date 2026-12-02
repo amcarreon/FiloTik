@@ -26,7 +26,8 @@ class ASTPrinter() {
             final escaped = value
                 .replaceAll(r'\', r'\\')
                 .replaceAll('"', r'\"')
-                .replaceAll('\n', r'\n');
+                .replaceAll('\n', r'\n')
+                .replaceAll('\r', r'\r');
             return '"$escaped"';
         }
         return '$value';

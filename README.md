@@ -190,7 +190,7 @@ input         → "sabihinmona" "(" expression? ")"
 - Indexing prints as: `(index a 0)`
 - Numbers print as: int `4` and float `4.0`
 - Negation prints as: `(- x)`. Negative numbers are negations too, so `-4` prints as `(- 4)` and `--4` prints as `(- (- 4))`
-- Strings print in double quotes, with `\"`, `\\`, and line breaks (`\n`) escaped
+- Strings print in double quotes, with `\"`, `\\`, and line breaks (`\n`, `\r`) escaped. A Windows line break inside a string is read as `\n`
 - File splitting: an expression ends at `;;`, a block at `}`. `--parse` prints one line per top-level declaration or statement.
 - An empty or comment-only file is valid: it prints nothing and exits 0
 
