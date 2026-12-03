@@ -7,19 +7,19 @@ import 'token.dart';
 class Evaluator {
     Object? evaluate(Expression e) {
         switch (e) {
-            // EXAMPLE (node with no children): the parser already stored the value
+            // (node with no children): the parser already stored the value
             case Literal node:
                 return node.value;
 
             case Grouping node:
                 return evaluate(node.expression);
 
-            // EXAMPLE (node with one child): evaluate the child, then apply the operator
+            // (node with one child): evaluate the child, then apply the operator
             case Unary node:
                 final right = evaluate(node.right);
                 return _unary(node.operator, right);
 
-            // EXAMPLE (node with two children): left before right, this order is part of the language
+            // (node with two children): left before right, this order is part of the language
             case Binary node:
                 final left = evaluate(node.left);
                 final right = evaluate(node.right);
@@ -29,17 +29,15 @@ class Evaluator {
             case Logical node:
                 final left = evaluate(node.left);
 
-                // EXAMPLE: "o" is already true when left is truthy, so right is skipped
+                // "o" is already true when left is truthy, so right is skipped
                 if (node.operator.type == TokenType.logicOr) {
                     if (_isTruthy(left)) return true;
                     return _isTruthy(evaluate(node.right));
                 }
 
                 if (node.operator.type == TokenType.logicAnd) {
-                    if (_isTruthy(left)) {
-                        return _isTruthy(left) && _isTruthy(evaluate(node.right)); 
-                    };
-                    return (_isTruthy(left));
+                    if (!_isTruthy(left)) return false;
+                    return _isTruthy(evaluate(node.right));
                 }
 
             case Index node:
@@ -47,7 +45,7 @@ class Evaluator {
                 final index = evaluate(node.index);
                 return _index(node.bracket, target, index);
 
-            // EXAMPLE (node that is always an error for now): no variables until Lab 4
+            // (node that is always an error for now): no variables until Lab 4
             case Variable node:
                 throw RuntimeError(node.name, "Undefined variable '${node.name.lexeme}'.");
 
@@ -69,9 +67,10 @@ class Evaluator {
         }
     }
 
+    // (helper): applies a unary operator to a value
     Object? _unary(Token op, Object? right) {
         switch (op.type) {
-            // EXAMPLE: check the value first, then compute
+            // check the value first, then compute
             case TokenType.sub:
                 if (right is num) return -right;
                 throw RuntimeError(op, 'Operand must be a number.');
@@ -87,11 +86,12 @@ class Evaluator {
         }
     }
 
+    // (helper): applies a binary operator to two values
     Object? _binary(Token op, Object? left, Object? right) {
         switch (op.type) {
             // ARITHMETIC: needs two numbers, returns a number
 
-            // EXAMPLE: _numbers checks both sides and gives them back as num
+            // _numbers checks both sides and gives them back as num
             case TokenType.sub:
                 final (l, r) = _numbers(op, left, right);
                 return l - r;
@@ -130,7 +130,7 @@ class Evaluator {
 
             // COMPARISON: needs two numbers, returns a bool
 
-            // EXAMPLE: same as sub, only the operator changes
+            // same as sub, only the operator changes
             case TokenType.less:
                 final (l, r) = _numbers(op, left, right);
                 return l < r;
@@ -149,7 +149,7 @@ class Evaluator {
 
             // EQUALITY: any two values, returns a bool, never an error
 
-            // EXAMPLE: Dart == compares strings by content, and different types are just false
+            // Dart == compares strings by content, and different types are just false
             case TokenType.equalEqual:
                 return left == right;
 
@@ -163,6 +163,7 @@ class Evaluator {
         }
     }
 
+    // (helper): checks the string and index, then gets one character
     String _index(Token bracket, Object? target, Object? index) {
         if (target is! String) throw RuntimeError(bracket, 'Only strings can be indexed.');
         // 4 / 2 is 2.0 in Dart but prints as 2, so whole doubles are allowed
@@ -174,16 +175,16 @@ class Evaluator {
         return String.fromCharCode(characters[index.toInt()]);
     }
 
-    // the only place that decides what counts as true
+    // (helper): the only place that decides what counts as true
     bool _isTruthy(Object? value) => value != null && value != false;
 
-    // EXAMPLE (helper): the only type check for operators that need two numbers
+    // (helper): the only type check for operators that need two numbers
     (num, num) _numbers(Token op, Object? left, Object? right) {
         if (left is num && right is num) return (left, right);
         throw RuntimeError(op, 'Operands must be numbers.');
     }
 
-    // the only place that decides how a value prints
+    // (helper): the only place that decides how a value prints
     String stringify(Object? value) {
         if (value == null) return 'waley';
         if (value is bool) return value ? 'omsim' : 'nonsince';
