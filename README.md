@@ -203,14 +203,14 @@ language.]
 
 ### Value printing
 
-- Numbers: [e.g. 5 rather than 5.0]
-- Nil: [spelling]
-- Strings: [with or without quotes]
+- Numbers: a trailing `.0` is dropped, so `5.0` prints as `5` and `2.5` stays `2.5`
+- Nil: `waley`
+- Booleans: `omsim` and `nonsince`
+- Strings: without quotes
 
 ### Truthiness
 
-[The complete rule. Which values are false in a condition; everything else is
-true.]
+`waley` and `nonsince` are falsey. Everything else is truthy, including `0` and `""`.
 
 ### Operator semantics
 
@@ -220,6 +220,7 @@ true.]
 - Comparison: number value [operator] number value, `2 < 3`
 - Equality across types: Equality in numbers evaluates whether they are the same value. 
 - Division by zero: runtime error
+- Indexing: strings only, and positions start at 0: `"abc"[0]` gives `a`. An index that is not a whole number, is negative, or is past the end is a runtime error.
 
 ### Scope and bindings
 
