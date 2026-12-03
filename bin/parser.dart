@@ -431,10 +431,10 @@ class Parser {
   }
 
   Expression _parseUnary() {
-    // unary → ( "!" | "mama_mo" | "-" ) unary | index
-    // If TokenType.not, logicNot, or a negating sub is present, recursively
+    // unary → ( "mama_mo" | "-" ) unary | index
+    // If TokenType.logicNot or a negating sub is present, recursively
     // parse _parseUnary(); otherwise delegate to _parseIndex().
-    if (_match([TokenType.not, TokenType.logicNot, TokenType.sub]))
+    if (_match([TokenType.logicNot, TokenType.sub]))
     {
       final operator = _previous();
       final right = _parseUnary();

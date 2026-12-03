@@ -1,8 +1,6 @@
-!omsim;;
-!!omsim;;
-!mama_mo omsim;;
-!cond1 == cond2;;
+mama_mo omsim;;
+mama_mo mama_mo omsim;;
 mama_mo cond1 == cond2;;
-!(a == b);;
-a != !b;;
-!a at b o !c;;
+mama_mo (a == b);;
+a != mama_mo b;;
+mama_mo a at b o mama_mo c;;

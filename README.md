@@ -68,7 +68,7 @@ Precedence: 1=loosest
 |---|---|---|---|---|
 | Parentheses (()) | grouping | - | none | 11 |
 | Index ([]) | indexing | postfix | left | 10 |
-| Logical NOT (!, mama_mo) | logical | unary | right | 9 |
+| Logical NOT (mama_mo) | logical | unary | right | 9 |
 | Negation (-) | arithmetic | unary | right | 9 |
 | Exponent (^) | arithmetic | binary | right | 8 |
 | Multiply (*), Divide (/), Modulo (%) | arithmetic | binary | left | 7 |
@@ -171,7 +171,7 @@ comparison    → term ( ( ">" | ">=" | "<" | "<=" ) term )*
 term          → factor ( ( "-" | "+" ) factor )*
 factor        → exponent ( ( "/" | "*" | "%" ) exponent )*
 exponent      → unary "^" exponent | unary
-unary         → ( "!" | "mama_mo" | "-" ) unary | index
+unary         → ( "mama_mo" | "-" ) unary | index
 index         → primary ( "[" expression "]" )*
 primary       → NUMBER_FLOAT | NUMBER_INT | STRING | IDENTIFIER | "omsim" | "nonsince" | "waley"
                 | func_call | input | "(" expression ")"
@@ -391,6 +391,7 @@ tests/lab2
     tests/lab2/rejections/logical_binary_no_right_in_parser.filo
     tests/lab2/rejections/minus_no_operand_in_parser.filo
     tests/lab2/rejections/not_no_operand_in_parser.filo
+    tests/lab2/rejections/symbol_not_in_parser.filo
     tests/lab2/rejections/unbalanced_in_parser.filo
     tests/lab2/rejections/unclosed_index_in_parser.filo
     tests/lab2/rejections/unclosed_parenthesis_in_parser.filo

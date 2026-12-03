@@ -1,7 +1,7 @@
 (index a 0)
 (index (index a 0) 1)
 (* (index a (+ i 1)) 2)
-(== (! (index a 0)) b)
+(== (mama_mo (index a 0)) b)
 (^ 2 (index a 0))
 (index (grp a) 0)
 (index (yoohoo f 1) (index b 2))
