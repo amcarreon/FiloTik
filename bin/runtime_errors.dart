@@ -7,10 +7,5 @@ class RuntimeError implements Exception {
     RuntimeError(this.token, this.message);
 
     @override
-    String toString() {
-        // TODO: [line 1] Runtime error: Operands must be numbers.
-        // hint: ParseError in parser.dart builds almost the same text
-        // hint: the line number is in token.line
-        throw UnimplementedError('RuntimeError.toString');
-    }
+    String toString() => '[line ${token.line}] Runtime error: $message';
 }
