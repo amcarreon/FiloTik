@@ -1,5 +1,5 @@
 import 'token.dart';
-import 'astnodes.dart';
+import 'ast_nodes.dart';
 
 class ParseError implements Exception {
   final Token token;
@@ -7,8 +7,10 @@ class ParseError implements Exception {
   ParseError(this.token, this.message);
 
   @override
-  String toString() => '[line ${token.line}] Error at '
-      "'${token.lexeme}': $message";
+  String toString() {
+    final where = token.type == TokenType.termFile ? 'end' : "'${token.lexeme}'";
+    return '[line ${token.line}] Error at $where: $message';
+  }
 }
 
 
@@ -64,20 +66,21 @@ class Parser {
       } on ParseError catch (error) {
         errors.add(error);
         _synchronize();
+        // no open block here, so a leftover '}' must be consumed or we loop forever
+        _match([TokenType.curlyR]);
       }
     } 
     
     return Program(declarations);
   }
 
+  // skip past the next ';;', or stop before '}' so the enclosing block can close
   void _synchronize() {
-    while (!_isAtEnd() && !_check(TokenType.termStatement)) {
+    while (!_isAtEnd() && !_check(TokenType.termStatement) && !_check(TokenType.curlyR)) {
       _advance();
     }
 
-    if (!_isAtEnd()) {
-      _advance();
-    }
+    _match([TokenType.termStatement]);
   }
 
 // statements
@@ -91,27 +94,25 @@ class Parser {
   Declaration _parseVarDeclaration() {
     // var_decl      → "ang" IDENTIFIER "=" expression ";;"
     final name = _consume(TokenType.identifier, "Expect variable name");
-    _consume(TokenType.equal, "Expect '=' after variable name");
+    _consume(TokenType.equal, "Expect '${TokenType.equal.lexeme}' after variable name");
   
     final init = _parseExpression();
-    _consume(TokenType.termStatement, "Expect ';;' after variable declaration");
+    _consume(TokenType.termStatement, "Expect '${TokenType.termStatement.lexeme}' after variable declaration");
     
     return VarDeclaration(name, init);
   }
 
   Declaration _parseFuncDeclaration() {
     //_func_decl     → "avisala" IDENTIFIER "(" parameters? ")" block
-    final name = _consume(TokenType.identifier, "Expected function name"); 
-    _consume(TokenType.parenL, "Expect '(' after function name"); 
+    final name = _consume(TokenType.identifier, "Expect function name"); 
+    _consume(TokenType.parenL, "Expect '${TokenType.parenL.lexeme}' after function name"); 
     
     final params = <Token>[];
     if (!_check(TokenType.parenR)) params.addAll(_parseParams());
 
-    _consume(TokenType.parenR, "Expect ')' after parameters");
+    _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after parameters");
 
-    _consume(TokenType.curlyL, "Expect '{' before function block");
-    
-    final body = BlockStatement(_parseBlock());
+    final body = _parseBlock();
     
     return FuncDeclaration(name, params, body);
   }
@@ -151,17 +152,17 @@ class Parser {
 
     if (_match([TokenType.repBreak])) {
       // break_stmt    → "aynakatulog" ";;"
-      _consume(TokenType.termStatement, "Expect '${TokenType.termStatement}' after '${TokenType.repBreak}'");
+      _consume(TokenType.termStatement, "Expect '${TokenType.termStatement.lexeme}' after '${TokenType.repBreak.lexeme}'");
       return BreakStatement();
     }
 
     if (_match([TokenType.repContinue])) {
       // continue_stmt → "oops" ";;"
-      _consume(TokenType.termStatement, "Expect '${TokenType.termStatement}' after '${TokenType.repContinue}'");
+      _consume(TokenType.termStatement, "Expect '${TokenType.termStatement.lexeme}' after '${TokenType.repContinue.lexeme}'");
       return ContStatement();
     }
     
-    if (_match([TokenType.curlyL])) return BlockStatement(_parseBlock());
+    if (_check(TokenType.curlyL)) return _parseBlock();
 
     return _parseExprStatement();
   }
@@ -169,57 +170,54 @@ class Parser {
   Statement _parseExprStatement() {
     // expr_stmt     → expression ";;"
     final expr = _parseExpression();
-    _consume(TokenType.termStatement, "Expect '${TokenType.termStatement}' after expression");
+    _consume(TokenType.termStatement, "Expect '${TokenType.termStatement.lexeme}' after expression");
 
     return ExprStatement(expr);
   }
 
   Statement _parsePrint() {
     // print_stmt    → "imnida" expression ";;"
-    _consume(TokenType.parenL, "Expect '${TokenType.parenL}' after ${TokenType.funcPrint}");
-
     final expr = _parseExpression();
 
-    _consume(TokenType.parenR, "Expect '${TokenType.parenR}'");
-    _consume(TokenType.termStatement, "Expect '${TokenType.termStatement}' after the statement");
+    _consume(TokenType.termStatement, "Expect '${TokenType.termStatement.lexeme}' after the statement");
 
     return PrintStatement(expr);
   }
 
   Statement _parseCond() {
-    /* cond_stmt  → "pwidi" "(" expression ")" statement
-                  ( "piro" "(" expression ")" statement )*
-                  ( "dipindi" statement )?
+    /* cond_stmt  → "pwidi" "(" expression ")" block
+                  ( "piro" "(" expression ")" block )*
+                  ( "dipindi" block )?
     */
-    _consume(TokenType.parenL, "Expect '${TokenType.parenL}' after ${TokenType.condIf}");
+    _consume(TokenType.parenL, "Expect '${TokenType.parenL.lexeme}' after '${TokenType.condIf.lexeme}'");
     
     final condition = _parseExpression();
 
-    _consume(TokenType.parenR, "Expect '${TokenType.parenR}' after condition");
+    _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after condition");
 
-    final elifBranches = <(Expression, Statement)>[(condition, _parseStatement()),];
+    final elifBranches = <(Expression, Statement)>[(condition, _parseBlock()),];
     while (_match([TokenType.condIfelse])) {
-      _consume(TokenType.parenL, "Expect '${TokenType.parenL}' after ${TokenType.condIfelse}");
+      _consume(TokenType.parenL, "Expect '${TokenType.parenL.lexeme}' after '${TokenType.condIfelse.lexeme}'");
 
       final nextCond = _parseExpression();
 
-      _consume(TokenType.parenR, "Expect '${TokenType.parenR}' after condition");
+      _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after condition");
 
-      elifBranches.add((nextCond, _parseStatement()));
+      elifBranches.add((nextCond, _parseBlock()));
     }
 
     Statement? elseBranch;
-    if(_match([TokenType.condElse])) elseBranch = _parseStatement();
+    if(_match([TokenType.condElse])) elseBranch = _parseBlock();
 
     return CondStatement(elifBranches, elseBranch);
   }
 
   Statement _parseWhileLoop() {
     // while_stmt    → "whiletch" "(" expression ")" statement
-    _consume(TokenType.parenL, "Expect '${TokenType.parenL}' after ${TokenType.repWhile}");
+    _consume(TokenType.parenL, "Expect '${TokenType.parenL.lexeme}' after '${TokenType.repWhile.lexeme}'");
     
     final condition = _parseExpression();
-    _consume(TokenType.parenR, "Expect '${TokenType.parenR}' after condition");
+    _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after condition");
 
     return WhileStatement(condition, _parseStatement());
   }
@@ -228,7 +226,7 @@ class Parser {
     /* for_stmt  → "forda" "(" ( var_decl | expr_stmt | ";;" )
                     expression? ";;" expression? ")" statement
     */
-    _consume(TokenType.parenL, "Expect '${TokenType.parenL}' after ${TokenType.repFor}");
+    _consume(TokenType.parenL, "Expect '${TokenType.parenL.lexeme}' after '${TokenType.repFor.lexeme}'");
     
     Declaration? init;
 
@@ -243,12 +241,12 @@ class Parser {
     Expression? condition;
 
     if (!_check(TokenType.termStatement)) condition = _parseExpression();
-    _consume(TokenType.termStatement, "Expect '${TokenType.termStatement}' after loop condition");
+    _consume(TokenType.termStatement, "Expect '${TokenType.termStatement.lexeme}' after loop condition");
 
     Expression? step;
 
-    if (!_check(TokenType.termStatement)) step = _parseExpression();
-    _consume(TokenType.parenR, "Expect '${TokenType.parenR}' after for clause");
+    if (!_check(TokenType.parenR)) step = _parseExpression();
+    _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after for clause");
 
     return ForStatement(init, condition, step, _parseStatement());
   }
@@ -260,14 +258,15 @@ class Parser {
     
     if (!_check(TokenType.termStatement)) value = _parseExpression();
 
-    _consume(TokenType.termStatement, "Expect '${TokenType.termStatement}' after '${TokenType.funcReturn}'");
+    _consume(TokenType.termStatement, "Expect '${TokenType.termStatement.lexeme}' after '${TokenType.funcReturn.lexeme}'");
 
     return RetStatement(value);
   }
 
 
-  List<Declaration> _parseBlock() {
+  BlockStatement _parseBlock() {
     // block         → "{" declaration* "}"
+    _consume(TokenType.curlyL, "Expect '${TokenType.curlyL.lexeme}' before block body");
 
     final contents = <Declaration>[];
 
@@ -280,9 +279,9 @@ class Parser {
       }
     }
 
-    _consume(TokenType.curlyR, "Expect'${TokenType.curlyR}' after block body");
+    _consume(TokenType.curlyR, "Expect '${TokenType.curlyR.lexeme}' after block body");
 
-    return contents;
+    return BlockStatement(contents);
   }
   
   // expressions
@@ -432,10 +431,10 @@ class Parser {
   }
 
   Expression _parseUnary() {
-    // unary → "mama_mo" unary | primary
-    // If TokenType.logicNot is present, recursively parse _parseUnary();
-    // otherwise delegate to _parsePrimary().
-    if (_match([TokenType.logicNot]))
+    // unary → ( "!" | "mama_mo" | "-" ) unary | index
+    // If TokenType.not, logicNot, or a negating sub is present, recursively
+    // parse _parseUnary(); otherwise delegate to _parseIndex().
+    if (_match([TokenType.not, TokenType.logicNot, TokenType.sub]))
     {
       final operator = _previous();
       final right = _parseUnary();
@@ -443,7 +442,23 @@ class Parser {
       return Unary(operator,right);
     }
 
-    return _parsePrimary();
+    return _parseIndex();
+  }
+
+  Expression _parseIndex() {
+    // index → primary ( "[" expression "]" )*
+    // Each "[" indexes everything parsed so far, so a[0][1] is (a[0])[1].
+    var expression = _parsePrimary();
+
+    while (_match([TokenType.bracketL])) {
+      final bracket = _previous();
+      final index = _parseExpression();
+      _consume(TokenType.bracketR, "Expect '${TokenType.bracketR.lexeme}' after index");
+
+      expression = Index(expression, bracket, index);
+    }
+
+    return expression;
   }
 
   Expression _parsePrimary() {
@@ -495,27 +510,27 @@ class Parser {
 
       _consume(
         TokenType.parenR,
-        "Expect '${TokenType.parenR}' after expression",
+        "Expect '${TokenType.parenR.lexeme}' after expression",
       );
 
       return Grouping(expression);
     }
 
-    throw ParseError(_peek(), 'Expected expression');
+    throw ParseError(_peek(), 'Expect expression');
   }
 
   Expression _parseFuncCall() {
     //_consume(TokenType.funcCall, "Expect '${TokenType.funcCall}'");
 
-    final name = _consume(TokenType.identifier, "Expect function name after '${TokenType.funcCall}'");
+    final name = _consume(TokenType.identifier, "Expect function name after '${TokenType.funcCall.lexeme}'");
 
-    _consume(TokenType.parenL, "Expect '${TokenType.parenL}' after function name");
+    _consume(TokenType.parenL, "Expect '${TokenType.parenL.lexeme}' after function name");
 
     var args = <Expression>[];
 
     if (!_check(TokenType.parenR)) args = _parseArguments();
 
-    _consume(TokenType.parenR, "Expect '${TokenType.parenR}' after arguments");
+    _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after arguments");
 
     return Call(name, args);    
   }
@@ -534,13 +549,13 @@ class Parser {
 
   Expression _parseInput() {
     //_consume(TokenType.funcScan, "Expect '${TokenType.funcScan}'");
-    _consume(TokenType.parenL, "Expect '${TokenType.parenL}' after '${TokenType.funcScan}'");
+    _consume(TokenType.parenL, "Expect '${TokenType.parenL.lexeme}' after '${TokenType.funcScan.lexeme}'");
     
     Expression? userInput;
 
     if (!_check(TokenType.parenR)) userInput = _parseExpression();
 
-    _consume(TokenType.parenR, "Expect '${TokenType.parenR}' after input");
+    _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after input");
 
     return Input(userInput);
   }

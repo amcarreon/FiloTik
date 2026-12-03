@@ -1,4 +1,4 @@
-import 'astnodes.dart';
+import 'ast_nodes.dart';
 
 // (one line parenthesized)
 
@@ -21,7 +21,15 @@ class ASTPrinter() {
         if (value == null) return 'waley'; // nil
         if (value is bool) return value ? 'omsim' : 'nonsince'; // true or false
         if (value is num) return value.toString(); // printing of numbers
-        if (value is String) return '"$value"'; // printing of strings
+        if (value is String) {
+            // escaped so each expression stays on one line and quotes stay unambiguous
+            final escaped = value
+                .replaceAll(r'\', r'\\')
+                .replaceAll('"', r'\"')
+                .replaceAll('\n', r'\n')
+                .replaceAll('\r', r'\r');
+            return '"$escaped"';
+        }
         return '$value';
     }
 
@@ -59,9 +67,9 @@ class ASTPrinter() {
             
             case CondStatement node:
             /*
-              "pwidi" "(" expression ")" statement
-              ( "piro" "(" expression ")" statement )*
-              ( "dipindi" statement )?
+              "pwidi" "(" expression ")" block
+              ( "piro" "(" expression ")" block )*
+              ( "dipindi" block )?
             */
                 final parts = <String>[];
                 for (var i = 0; i < node.branches.length; i++) {
@@ -128,6 +136,9 @@ class ASTPrinter() {
             
             case Unary node:
                 return _build(node.operator.lexeme, [_expression(node.right)]);
+
+            case Index node:
+                return _build('index', [_expression(node.target), _expression(node.index)]);
 
             case Binary node:
                 return _build(node.operator.lexeme, ([_expression(node.left), _expression(node.right)]));

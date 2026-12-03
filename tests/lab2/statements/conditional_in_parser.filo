@@ -1,0 +1,3 @@
+pwidi (a) { pwidi (b) { 1;; } } dipindi { 2;; }
+pwidi (a) { pwidi (b) { 1;; } dipindi { 2;; } }
+pwidi (a) { } piro (b) { 1;; } dipindi { 2;; }

@@ -4,7 +4,7 @@ import 'dart:io';
 import 'token.dart';
 import 'scanner.dart';
 import 'parser.dart';
-import 'astprinter.dart';
+import 'ast_printer.dart';
 
 
 Never fail_parser(String message) {
@@ -88,19 +88,14 @@ void run(String source, bool replMode, {bool parse = false}) {
             }
         }
         if (scanner.errorFlag) {
-            if (scanner.errorTypes.contains(1)) {
-                for (final error in scanner.errorLines) {
-                    if (error.$1 == 1) {
-                        stderr.writeln('lab1: unrecognized character(s) at line ${error.$2}: ${error.$3.trimRight()}');
-                    }
-                }
-            }
-            if (scanner.errorTypes.contains(2)) {
-                for (final error in scanner.errorLines) {
-                    if (error.$1 == 2) {
-                        stderr.writeln('lab1: unterminated string(s) at line ${error.$2}: ${error.$3.trimRight()}');
-                    }
-                }
+            const errorNames = {
+                1: 'unrecognized character(s)',
+                2: 'unterminated string(s)',
+                3: 'invalid number(s)',
+                4: 'unterminated block comment(s)',
+            };
+            for (final error in scanner.errorLines) {
+                stderr.writeln('lab1: ${errorNames[error.$1]} at line ${error.$2}: ${error.$3.trimRight()}');
             }
 
             if (!replMode){
@@ -119,12 +114,13 @@ void run(String source, bool replMode, {bool parse = false}) {
                     stderr.writeln('lab2: $error');
                 }
                 if (!replMode) fail_parser('parsing failed.');
-            } else {
+            } else if (program.declarations.isNotEmpty) {
                 stdout.writeln(ASTPrinter().print(program));
             }
         }
 
     } catch (error) {
-        stderr.write('lab1: $error');
+        stderr.writeln('internal error: $error');
+        if (!replMode) exit(70);
     }
 }

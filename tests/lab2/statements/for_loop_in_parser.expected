@@ -1,0 +1,3 @@
+(forda (ang i 0) (< i 3) (= i (+ i 1)) (imnida i))
+(forda (= i 0) (< i 3) _ (oops))
+(forda _ _ _ (aynakatulog))

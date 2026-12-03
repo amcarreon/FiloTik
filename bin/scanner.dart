@@ -12,7 +12,6 @@ class Scanner {
     int line = 1;
 
     bool errorFlag = false;
-    List<int> errorTypes = []; 
 
     List<(int, int, String)> errorLines = [];
     List<Token> tokens = [];
@@ -64,6 +63,13 @@ class Scanner {
         tokens.add(token);
     }
 
+    // errorType: 1 unrecognized character, 2 unterminated string,
+    // 3 invalid number, 4 unterminated block comment
+    void _addError(int errorType, int errorLine, String text) {
+        errorFlag = true;
+        errorLines.add((errorType, errorLine, text));
+    }
+
     void _scanSymbol(String character){
         switch(character){
             // these charactrs do not createe tokens by themselves
@@ -80,8 +86,9 @@ class Scanner {
                 if (_peek() == 'n') {
                     line++;
                     _advance();
+                    break;
                 }
-                break;
+                continue other;
             case '=':
                 _addToken(_match('=') ? TokenType.equalEqual : TokenType.equal, character);
                 break;
@@ -99,13 +106,17 @@ class Scanner {
                   _addToken(TokenType.termStatement);
                   break;
                 }
-                // if it iss not ;;, continue checking whether it starts a comment
+                // a lone ; is not a token
+                continue other;
             case ':':
-                if (_isAlphabet(_peek())) {
-                  _scanIdentifier();
+                if (source.startsWith('IYKYK', column)) {
+                  column += 'IYKYK'.length;
+                  _addToken(TokenType.commentMultiLineEnd);
                   break;
                 }
+                continue other;
             // others
+            other:
             default:
                 // anything not recognized by the scanner is an error
                 final tokenType = Symbols[character];
@@ -113,12 +124,7 @@ class Scanner {
                   _addToken(tokenType, character);
                   break;
                 }
-                errorFlag = true;
-                // (errorType, line, character)
-                errorLines.add((1,line, character));
-                if (errorTypes.contains(1) == false) {
-                  errorTypes.add(1);
-                }
+                _addError(1, line, character);
                 _addToken(TokenType.unkCHAR, character);
         }
     }
@@ -130,19 +136,24 @@ class Scanner {
         }
         
         final number = source.substring(start, column);
-        if (number.contains('.')){
-            final value = double.tryParse(number);
-            _addToken(TokenType.number_float, value);
+        final isFloat = number.contains('.');
+        final value = isFloat ? double.tryParse(number) : int.tryParse(number);
+
+        // 1.2.3, or an integer that does not fit in 64 bits
+        if (value == null) {
+            _addError(3, line, number);
+            return;
         }
-        else
-        {
-            final value = int.tryParse(number);
-            _addToken(TokenType.number_int, value);
-        }
+        _addToken(isFloat ? TokenType.number_float : TokenType.number_int, value);
     }
 
     void _scanIdentifier(){
-        while(_isAlphabet(_peek()) || _isDigit(_peek()) || "_" == _peek() || ":" == _peek() || ";" == _peek()){
+        while(_isAlphabet(_peek()) || _isDigit(_peek()) || "_" == _peek()){
+            _advance();
+        }
+
+        // SKL; and SKL: are the only words that end in punctuation
+        if (source.substring(start, column) == 'SKL' && (_peek() == ';' || _peek() == ':')) {
             _advance();
         }
 
@@ -151,17 +162,16 @@ class Scanner {
 
         if (keyword == TokenType.commentMultiLineStart) {
             // ignore everything until thee block comment closing marker appears
-            while (!_isAtEnd()) {
-                if (_peek() == ':' && source.substring(column, column + 6) == ':IYKYK') {
-                    for (int i = 0; i < 6; i++) {
-                        _advance();
-                    }
-                    break;
-                } else {
-                    if (_peek() == '\n') line++;
-                    _advance();
+            final openingLine = line;
+            while (!source.startsWith(':IYKYK', column)) {
+                if (_isAtEnd()) {
+                    _addError(4, openingLine, identifier);
+                    return;
                 }
+                if (_peek() == '\n') line++;
+                _advance();
             }
+            column += ':IYKYK'.length;
             return;
         }
         if (keyword == TokenType.commentLine) {
@@ -179,6 +189,7 @@ class Scanner {
     }
 
     void _scanString(){
+        final openingLine = line;
         // escaped quotes do not close thee string, so consume them as a pair
         while(_peek() != '"' && !_isAtEnd()){
             if(_peek() == '\\'){
@@ -186,30 +197,24 @@ class Scanner {
                 if (_isAtEnd()) {
                     break;
                 }
-                if (_peek() == 'n') line++;
-                if (_peek() == '"'); // quote escape
-                if (_peek() == '\\') ; // backslash escape
-                _advance();
-                
-            } else {
-                _advance();
             }
+            // only a real line break moves the line; an escaped \n does not
+            if (_peek() == '\n') line++;
+            _advance();
         }
 
         if(_isAtEnd()){
             // reaching EOF here means thee opening quote had no matching quote
-            errorFlag = true;
-            if (errorTypes.contains(2) == false) {
-                errorTypes.add(2);
-            }
-            errorLines.add((2, line, source.substring(start, column)));
+            _addError(2, openingLine, source.substring(start, column));
         }else{
             _advance(); // consume closing "
             // remove thee quotes and turn supported escape sequences into values
-            var value = source.substring(start + 1, column - 1);
-            value = value.replaceAll('\\"', '"');
-            value = value.replaceAll('\\\\', '\\');
-            value = value.replaceAll('\\n', '\n');
+            // one pass, so a backslash from \\ is not reused to form another escape
+            // a Windows line break (\r\n) counts as one \n, so the value is the same on every OS
+            final value = source.substring(start + 1, column - 1).replaceAll('\r\n', '\n').replaceAllMapped(
+                RegExp(r'\\(["\\n])'),
+                (match) => match[1] == 'n' ? '\n' : match[1]!,
+            );
             _addToken(TokenType.string, value);
         }
 

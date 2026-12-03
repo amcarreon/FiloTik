@@ -1,0 +1,5 @@
+Token(type:TokenType.string, lexeme:"a
+b", literal:a
+b, line:2)
+Token(type:TokenType.string, lexeme:"c\\nd", literal:c\nd, line:2)
+Token(type:TokenType.termFile, lexeme:, literal:null, line:3)
