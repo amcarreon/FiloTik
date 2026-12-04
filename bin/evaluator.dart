@@ -1,6 +1,7 @@
 import 'ast_nodes.dart';
 import 'runtime_errors.dart';
 import 'token.dart';
+import 'dart:math';
 
 // walks the tree from the parser and returns values
 // waley = null, omsim/nonsince = bool, numbers = num, strings = String
@@ -97,36 +98,34 @@ class Evaluator {
                 return l - r;
 
             case TokenType.mult:
-                // TODO
-                // hint: same two lines as sub
-                throw UnimplementedError('*');
+                final (l, r) = _numbers(op, left, right);
+                return l * r;
 
             case TokenType.div:
-                // TODO
-                // hint: _numbers first, then if (r == 0) throw a RuntimeError, then divide
-                // hint: 6 / 2 is 3.0 in Dart, let stringify deal with the .0
-                throw UnimplementedError('/');
+                final (l, r) = _numbers(op, left, right);
+                if (r == 0) throw RuntimeError(op, 'Cannot divide the number by 0.');
+                return l / r;
 
             case TokenType.modulo:
-                // TODO
-                // hint: same shape as div, the zero check matters more here (5 % 0 crashes Dart)
-                // hint: -7 % 3 is 2 in Dart, not -1, so write it in the README
-                throw UnimplementedError('%');
+                final (l, r) = _numbers(op, left, right);
+                if (r == 0) throw RuntimeError(op, 'Cannot take a remainder by zero.');
+                return l % r;
 
             case TokenType.exponent:
-                // TODO
-                // hint: import dart:math, then pow(l.toDouble(), r)
-                // hint: without toDouble(), pow(2, 64) overflows to 0
-                // hint: 0 ^ -1 is Infinity and (-8) ^ 0.5 is NaN, decide if those are errors
-                throw UnimplementedError('^');
+                final (l, r) = _numbers(op, left, right);
+                final result = pow(l.toDouble(), r).toDouble();
+                
+                if (result.isNaN) throw RuntimeError(op, 'Result of the exponent is not a number.');
+                if (result.isInfinite) throw RuntimeError(op, 'Result of the exponent is infinite.');
+
+                return result;
 
             case TokenType.add:
-                // TODO: the only operator that takes two kinds of operands
-                // hint: do not use _numbers, its error message is wrong for +
-                // hint: if (left is num && right is num) ...
-                // hint: if (left is String && right is String) ...
-                // hint: anything left over: 'Operands must be two numbers or two strings.'
-                throw UnimplementedError('+');
+                // addition of two numbers evaluates their sum
+                if (left is num && right is num) return left + right;
+                // addition of two Strings concantenates the strings
+                if (left is String && right is String) return left + right;
+                throw RuntimeError(op, 'Operands must be two numbers or two Strings');
 
             // COMPARISON: needs two numbers, returns a bool
 
@@ -136,16 +135,16 @@ class Evaluator {
                 return l < r;
 
             case TokenType.lessEqual:
-                // TODO
-                throw UnimplementedError('<=');
+                final (l, r) = _numbers(op, left, right);
+                return l <= r;
 
             case TokenType.greater:
-                // TODO
-                throw UnimplementedError('>');
+                final (l, r) = _numbers(op, left, right);
+                return l > r;
 
             case TokenType.greaterEqual:
-                // TODO
-                throw UnimplementedError('>=');
+                final (l, r) = _numbers(op, left, right);
+                return l >= r;
 
             // EQUALITY: any two values, returns a bool, never an error
 
@@ -154,12 +153,10 @@ class Evaluator {
                 return left == right;
 
             case TokenType.notEqual:
-                // TODO
-                // hint: no type check here either
-                throw UnimplementedError('!=');
+                return left != right;
 
             default:
-                throw UnimplementedError('binary ${op.lexeme}');
+                throw RuntimeError(op, 'Unknown binary operator: ${op.lexeme}.');
         }
     }
 
