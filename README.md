@@ -8,28 +8,29 @@
 
 ## Overview
 
-FiloTiknology (FiloTik) Language is a programming language designed specifically for Filipino netizens, and is inspired by Filipino online slang and TikTok humor vocal stims. The syntax is similar with Java and C, but has the readability of Python. This language aims to make programming understandable and fun despite having minimal technical knowledge. As long as you have spent time scrolling down the internet, you can code. “Kaka-cellphone mo’yan” finally pays off. No to doomscrolling, yes to code & scrolling.
+FiloTiknology (FiloTik) Language is a programming language designed specifically for Filipino netizens, and is inspired by Filipino online slang and TikTok humor vocal stims. The syntax is similar with Java and C, but has the readability of Python. This language aims to make programming understandable and fun despite having minimal technical knowledge. As long as you have spent time scrolling down the internet, you can code. “Kaka-cellphone mo ’yan” finally pays off. No to doomscrolling, yes to code & scrolling.
 
 ## Host language and build
 
 - Host language: Dart SDK version: 3.13.2
 - Version metadata: pubspec.yaml
-- Build: `./build.sh`
-- [Anything a fresh clone needs to know.]
+- Build: `./build.sh` resolves dependencies and interpreter. Run again for updated changes in the language.
 
 ## Running it
-
 
 | Command | What it does |
 |---|---|
 | `./run <file>` | Executes a program. Available from Lab 4. |
 | `./run --tokenize <file>` | Prints the token stream. |
 | `./run --parse <file>` | Prints the parsed tree. |
-| `./run --eval <file>` | Evaluates each expression and prints its value.|
-| `./run` | Starts the REPL. |
+| `./run --eval <file>` | Evaluates each expression and prints its value. |
+| `./run` | Starts the REPL for quick printing of expression and values. It runs the command line and evaluates after clicking enter. It keeps in session even after error, and reports error. REPL exits at `.exitrepl` or `Ctrl + C` key. |
 
+### Exit Codes
+- `0` : when the file was accepted; successful.
+- `65`: when the scanner or parser rejected it.
+- `70`: when the interpreter died partway through.
 
-Exit codes: 0 when the file was accepted, 65 when the scanner or parser rejected it, 70 when the interpreter died partway through.
 
 ## File extension
 
@@ -38,7 +39,6 @@ Exit codes: 0 when the file was accepted, 65 when the scanner or parser rejected
 ## Lexical structure
 
 ### Keywords
-
 
 | Keyword | Purpose |
 |---|---|
@@ -66,7 +66,7 @@ Precedence: 1=loosest
 
 | Operator | Category | Operands | Associativity | Precedence |
 |---|---|---|---|---|
-| Parentheses (()) | grouping | - | none | 11 |
+| Parentheses (()) | grouping | - | none | 11 (tightest) |
 | Index ([]) | indexing | postfix | left | 10 |
 | Logical NOT (mama_mo) | logical | unary | right | 9 |
 | Negation (-) | arithmetic | unary | right | 9 |
@@ -77,19 +77,16 @@ Precedence: 1=loosest
 | Equality (==), Inequality (!=) | comparison | binary | left | 4 |
 | Logical AND (at) | logical | binary | left | 3 |
 | Logical OR (o) | logical | binary | left | 2 |
-| Equals (=) | assignment | binary | right | 1 |
-
-
+| Equals (=) | assignment | binary | right | 1 (loosest) |
 
 ### Literals
 
-
 | Kind | Syntax | Produces |
 |---|---|---|
-| number | 42 (int), 3.14 (float) | [what runtime value] |
-| string | "Uy, Philippines!" | [what runtime value] |
-| boolean | omsim = true, nonsince = false | [what runtime value] |
-| null/None | waley | [what runtime value] |
+| number | 42 (int), 3.14 (float) | int, float |
+| string | "Uy, Philippines!"; escapes `\n` for newline | string |
+| boolean | omsim = true, nonsince = false | bool |
+| null/None | waley | null |
 
 
 ### Identifiers
@@ -103,7 +100,7 @@ Precedence: 1=loosest
 ### Comments
 
 - Line comments: `SKL; This is a line comment.`
-- Block comments: `SKL: This is a block comment. :IYKYK` (an unclosed block comment is a lexical error)
+- Block comments: `SKL: This is a block comment. :IYKYK` (an unclosed block comment is a lexical error (exit 65))
 - Nesting: not supported
 - Harness note: lab 1 and lab 2 use sidecar mode, so no comment_prefix is set in their manifests.
 
@@ -120,12 +117,14 @@ Precedence: 1=loosest
 Token(type:TokenType.number_float, lexeme:3.14, literal:3.14, line:1)
 
 Token(type:TokenType.string, lexeme:"next is string", literal:next is string, line:2)
+
+Token(type:TokenType.termFile, lexeme:, literal:null, line:3)
 ```
 
 | Fields | What does it mean? |
 |---|---|
 | `Token()` | each tokens scanned |
-| `type` | token types |
+| `type` | token types; termFile is EOF |
 | `lexeme` | the actual sequence of characters |
 | `literal` | the actual value read by the program |
 | `line` | where the token resides |
@@ -185,7 +184,6 @@ input         → "sabihinmona" "(" expression? ")"
 ```
 (+ 1 (* 2 3))
 ```
-
 - Groupings print as: `(grp (+ 4 5))` 
 - Indexing prints as: `(index a 0)`
 - Numbers print as: int `4` and float `4.0`
@@ -198,15 +196,13 @@ input         → "sabihinmona" "(" expression? ")"
 
 ### Values and types
 
-[What runtime values exist, and how they are represented in the host
-language.]
-
 ### Value printing
 
-- Numbers: a trailing `.0` is dropped, so `5.0` prints as `5` and `2.5` stays `2.5`
-- Nil: `waley`
-- Booleans: `omsim` and `nonsince`
-- Strings: without quotes
+- __Numbers__: a trailing `.0` is dropped, so `5.0` prints as `5` and `2.5` stays `2.5`
+- __Nil__: `waley`
+- __Booleans__: `omsim` and `nonsince`
+- __Strings__: without quotes
+- __NaN or Infinity__: runtime error
 
 ### Truthiness
 
@@ -214,13 +210,14 @@ language.]
 
 ### Operator semantics
 
-- Arithmetic: number value [operator] number value, `2 + 3`
-- `+` on strings: concatenation, `"Uy!" + "Philippines" = "Uy!Philippines"`
-- Mixed types: If the operands have different types, such as number and word, it will return an error. `"depende kung" + 3`
-- Comparison: number value [operator] number value, `2 < 3`
-- Equality across types: Equality in numbers evaluates whether they are the same value. 
-- Division by zero: runtime error
-- Indexing: strings only, and positions start at 0: `"abc"[0]` gives `a`. An index that is not a whole number, is negative, or is past the end is a runtime error.
+- __Arithmetic__: number value [operator] number value, `2 + 3`
+- __`+` on strings__: concatenation, `"Uy!" + "Philippines" = "Uy!Philippines"`
+- __Mixed types__: If the operands have different types, such as number and word, it will throw a runtime error. `"depende kung" + 3` throws runtime error: Operands must be two numbers or two strings.
+- __Comparison__: number value [operator] number value, `2 < 3`
+- __Equality across types__: Equality in numbers evaluates whether they are the same value. `2 == 2.0` is `omsim` `2 == "two"` is `nonsince`.
+- __Logical Operators__: short-circuits when - Logical OR `o` is `omsim` if left side is already true; Logical AND `at` is `nonsince` if left side is already false.
+- __Division by zero__: runtime error
+- __Indexing__: strings only, and positions start at 0: `"abc"[0]` gives `a`. An index that is not a whole number, is negative, or is past the end is a runtime error.
 
 ### Scope and bindings
 
@@ -239,7 +236,6 @@ language.]
 
 ## Native functions
 
-
 | Name | Arguments | Returns | Notes |
 |---|---|---|---|
 | [name] | [count and types] | [type] | [caveats] |
@@ -247,13 +243,15 @@ language.]
 
 ## Errors and diagnostics
 
-Message format:
+Message format: 
+- For lab 1 (tokenization) and 2 (parsing): `lab*: [line #] [error message]` and exit 65
+- For lab 3 (evaluator): `[line #] Runtime error: [error message]` and exit 70
 
 ```
+lab1: [line 1] Unrecognized character(s): @
 lab2: [line 1] Error at ';;': Expect expression
-[one real runtime error]
+[line 1] Runtime error: Cannot divide the number by 0.
 ```
-
 
 | Failure | Exit code |
 |---|---|
@@ -262,9 +260,7 @@ lab2: [line 1] Error at ';;': Expect expression
 | parser error | 65 |
 | runtime error | 70 |
 
-
 ## Testing conventions
-
 
 | Folder | Activity | Mode | Flag |
 |---|---|---|---|
@@ -274,6 +270,7 @@ lab2: [line 1] Error at ';;': Expect expression
 | tests/lab4 | Context | inline | none |
 | tests/lab5 | Functions | inline | none |
 
+- `.filo` files extension have corresponding `.expected` files in `tests/lab*/*` folder, each having a `tests/lab*/manifest.json` with `.filo` in `ext` field. 
 
 ```
 tests/lab0
@@ -281,134 +278,44 @@ tests/lab0
 
 tests/lab1
   tests/lab1/comments
-    tests/lab1/comments/block_comment_at_eof_in_scanner.filo
-    tests/lab1/comments/line_comment_at_eof_in_scanner.filo
-    tests/lab1/comments/unterminated_block_comment_in_scanner.filo
   tests/lab1/declarations
-    tests/lab1/declarations/function_declaration_in_scanner.filo
-    tests/lab1/declarations/variable_declaration_in_scanner.filo
   tests/lab1/empty
-    tests/lab1/empty/empty.filo
   tests/lab1/invalid_characters
-    tests/lab1/invalid_characters/invalid_ampersand_in_scanner.filo
-    tests/lab1/invalid_characters/invalid_atsign_in_scanner.filo
-    tests/lab1/invalid_characters/invalid_backtick_in_scanner.filo
-    tests/lab1/invalid_characters/invalid_colon_in_scanner.filo
-    tests/lab1/invalid_characters/invalid_dollar_in_scanner.filo
-    tests/lab1/invalid_characters/invalid_numsign_in_scanner.filo
-    tests/lab1/invalid_characters/invalid_questionmark_in_scanner.filo
-    tests/lab1/invalid_characters/invalid_semicolon_in_scanner.filo
-    tests/lab1/invalid_characters/invalid_tilde_in_scanner.filo
-    tests/lab1/invalid_characters/invalid_verbar_in_scanner.filo
   tests/lab1/keywords
-    tests/lab1/keywords/conditional_keyword_in_scanner.filo
-    tests/lab1/keywords/func_keyword_in_scanner.filo
-    tests/lab1/keywords/identifier_before_terminator_in_scanner.filo
-    tests/lab1/keywords/identifier_in_scanner.filo
-    tests/lab1/keywords/logical_keyword_in_scanner.filo
-    tests/lab1/keywords/loops_keyword_in_scanner.filo
-    tests/lab1/keywords/null_keyword_in_scanner.filo
-    tests/lab1/keywords/vardecl_keyword_in_scanner.filo
   tests/lab1/multi_line_inputs
-    tests/lab1/multi_line_inputs/multi_line_in_scanner.filo
   tests/lab1/numbers
-    tests/lab1/numbers/float_followed_by_char_in_scanner.filo
-    tests/lab1/numbers/float_in_scanner.filo
-    tests/lab1/numbers/integer_followed_by_char_in_scanner.filo
-    tests/lab1/numbers/integer_in_scanner.filo
-    tests/lab1/numbers/invalid_numbers_in_scanner.filo
-    tests/lab1/numbers/numbers.filo
   tests/lab1/operators
     tests/lab1/operators/arithmetic
-      tests/lab1/operators/arithmetic/add_operator_in_scanner.filo
-      tests/lab1/operators/arithmetic/div_operator_in_scanner.filo
-      tests/lab1/operators/arithmetic/exponent_operator_in_scanner.filo
-      tests/lab1/operators/arithmetic/modulo_operator_in_scanner.filo
-      tests/lab1/operators/arithmetic/mult_operator_in_scanner.filo
-      tests/lab1/operators/arithmetic/sub_operator_in_scanner.filo
     tests/lab1/operators/assignment
-      tests/lab1/operators/assignment/equals_operator_in_scanner.filo
-      tests/lab1/operators/assignment/not_equals_operator_in_scanner.filo
     tests/lab1/operators/block_delimiters
-      tests/lab1/operators/block_delimiters/curlyL_operator_in_scanner.filo
-      tests/lab1/operators/block_delimiters/curlyR_operator_in_scanner.filo
     tests/lab1/operators/grouping_delimiters
-      tests/lab1/operators/grouping_delimiters/parenL_operator_in_scanner.filo
-      tests/lab1/operators/grouping_delimiters/parenR_operator_in_scanner.filo
     tests/lab1/operators/literal_delimiters
-      tests/lab1/operators/literal_delimiters/bracketL_operator_in_scanner.filo
-      tests/lab1/operators/literal_delimiters/bracketR_operator_in_scanner.filo
     tests/lab1/operators/relational
-      tests/lab1/operators/relational/equalEqual_in_scanner.filo
-      tests/lab1/operators/relational/greaterEqual_in_scanner.filo
-      tests/lab1/operators/relational/greater_in_scanner.filo
-      tests/lab1/operators/relational/lessEqual_in_scanner.filo
-      tests/lab1/operators/relational/less_in_scanner.filo
-      tests/lab1/operators/relational/notEqual_in_scanner.filo
     tests/lab1/operators/all_operators.filo
   tests/lab1/strings
-    tests/lab1/strings/escapes.filo
-    tests/lab1/strings/multi_line_string.filo
-    tests/lab1/strings/unterminated.filo
 
 tests/lab2
   tests/lab2/associativity
-    tests/lab2/associativity/arithmetic_assoc_in_parser.filo
-    tests/lab2/associativity/comparison_assoc_in_parser.filo
-    tests/lab2/associativity/logical_assoc_in_parser.filo
   tests/lab2/comments
-    tests/lab2/comments/block_comment_at_eof_in_parser.filo
-    tests/lab2/comments/line_comment_at_eof_in_parser.filo
   tests/lab2/empty
-    tests/lab2/empty/empty.filo
   tests/lab2/groupings
-    tests/lab2/groupings/add_groupings_in_parser.filo
-    tests/lab2/groupings/arithmetic_groupings_in_parser.filo
-    tests/lab2/groupings/div_groupings_in_parser.filo
-    tests/lab2/groupings/mul_groupings_in_parser.filo
-    tests/lab2/groupings/sub_groupings_in_parser.filo
   tests/lab2/indexing
-    tests/lab2/indexing/indexing_in_parser.filo
   tests/lab2/literals
-    tests/lab2/literals/bool_in_parser.filo
-    tests/lab2/literals/float_in_parser.filo
-    tests/lab2/literals/int_in_parser.filo
-    tests/lab2/literals/nil_in_parser.filo
-    tests/lab2/literals/string_escapes_in_parser.filo
-    tests/lab2/literals/string_in_parser.filo
   tests/lab2/precedence
-    tests/lab2/precedence/logical_precedence_in_parser.filo
-    tests/lab2/precedence/long_mixed_ops_in_parser.filo
-    tests/lab2/precedence/precedence_in_parser.filo
   tests/lab2/rejections
-    tests/lab2/rejections/block_recovery_in_parser.filo
-    tests/lab2/rejections/closing_parenthesis_in_parser.filo
-    tests/lab2/rejections/conditional_no_braces_in_parser.filo
-    tests/lab2/rejections/empty_assignment_in_parser.filo
-    tests/lab2/rejections/empty_index_in_parser.filo
-    tests/lab2/rejections/empty_left_operand_assignment.filo
-    tests/lab2/rejections/invalid_binary_in_parser.filo
-    tests/lab2/rejections/logical_binary_no_left_in_parser.filo
-    tests/lab2/rejections/logical_binary_no_right_in_parser.filo
-    tests/lab2/rejections/minus_no_operand_in_parser.filo
-    tests/lab2/rejections/not_no_operand_in_parser.filo
-    tests/lab2/rejections/symbol_not_in_parser.filo
-    tests/lab2/rejections/unbalanced_in_parser.filo
-    tests/lab2/rejections/unclosed_index_in_parser.filo
-    tests/lab2/rejections/unclosed_parenthesis_in_parser.filo
   tests/lab2/statements
-    tests/lab2/statements/conditional_in_parser.filo
-    tests/lab2/statements/for_loop_in_parser.filo
-    tests/lab2/statements/print_in_parser.filo
   tests/lab2/unary
-    tests/lab2/unary/chained_unary_in_parser.filo
-    tests/lab2/unary/minus_operator_in_parser.filo
-    tests/lab2/unary/negative_number_in_parser.filo
-    tests/lab2/unary/not_operator_in_parser.filo
-  tests/lab2/test.filo
+
+tests/lab3
+  tests/lab3/comments
+  tests/lab3/empty
+  tests/lab3/errors
+  tests/lab3/literals
+  tests/lab3/operations
+  tests/lab3/order
 ```
 
-Run locally with:
+__Run locally with:__
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/WhiteLicorice/cmsc-124-harness/v1.1/run_tests.py -o run_tests.py
@@ -416,6 +323,7 @@ curl -sSL https://raw.githubusercontent.com/WhiteLicorice/cmsc-124-harness/v1.1/
 python3 run_tests.py tests/lab0
 python3 run_tests.py tests/lab1
 python3 run_tests.py tests/lab2
+python3 run_tests.py tests/lab3
 ```
 
 ## Sample code
@@ -440,12 +348,14 @@ approval of your own work.]
 
 - [What doesn't work, what is unimplemented, where behavior is worse than you
   would like.]
+- Use of REPL only reads one command line. Entering the input means submitting it for the language to evaluate and prints the output. Then, produces the next line for another expression.
+- Type casting or explicit type conversion is not yet supported in this language. Integer implicitly converts to float in arithmetic when one operand is a float with a decimal point that is not zero (e.g. `3.1`). 
 
 ## Changelog
-
 
 | Activity | What changed in the language |
 |---|---|
 | Lab 1 | added scanner |
 | Lab 2 | added grammar, added parser, added ast printer |
-| Lab 3 | added unary negation (`-x`, `-(4 + 5)`) |
+| Lab 3 | added unary negation (`-x`, `-(4 + 5)`), added operation evaluators, changes in error printing format |
+| README.md for Lab 3 | added documentation, design decisions, limitations |
