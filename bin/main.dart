@@ -52,14 +52,14 @@ void main(List<String> arguments) {
   } else if (command == '--eval') {
     try {
       final source = File(path).readAsStringSync(encoding: utf8);
-      run(source, false, eval:true);
+      run(source, false, eval: true);
     } on FileSystemException catch (error) {
       fail("cannot read '$path': ${error.message}");
     }
   } else {
     try {
       final source = File(path).readAsStringSync(encoding: utf8);
-      stdout.write(source);
+      run(source, false, execute: true);
     } on FileSystemException catch (error) {
       fail("cannot read '$path': ${error.message}");
     }
@@ -81,15 +81,15 @@ void runrepl() {
 
         if (line.trim().isEmpty) continue;
 
-        run(line, true, eval: true);        
+        run(line, true, execute: true);        
     }
 }
 
-void run(String source, bool replMode, {bool parse = false, eval = false}) {
+void run(String source, bool replMode, {bool parse = false, eval = false, execute = false}) {
     try {
         final scanner = Scanner(source);
         scanner.scanTokens();
-        if (!parse && !eval) {
+        if (!parse && !eval && !execute) {
             for (final token in scanner.tokens) {  
                 // prints tokens except EOF when error
                 if (scanner.errorFlag && token.type == TokenType.termFile) break;
@@ -112,13 +112,12 @@ void run(String source, bool replMode, {bool parse = false, eval = false}) {
             return;
         }  
 
-        if (parse || eval) {
+        if (parse || eval || execute) {
             final parser = Parser(scanner.tokens);
             final program = parser.parse();
 
             if (parser.errors.isNotEmpty) {
                 for (final error in parser.errors) {
-                    // stderr.writeln('lab2: $error');
                     if (replMode) stderr.writeln('lab2: $error');
                     if (!replMode) fail_parser('$error');   
                 }
@@ -128,12 +127,15 @@ void run(String source, bool replMode, {bool parse = false, eval = false}) {
 
             } 
 
-            if (eval) {
+            if (eval || execute) {
                 final evaluator = Evaluator();
                 try {
                   for (final source in program.declarations) {
                     if (source is ExprStatement) {
                       stdout.writeln(evaluator.stringify(evaluator.evaluate(source.expression)));
+                    }
+                    if (execute) {
+                      evaluator.execute(source);
                     }
                   }
                 } on RuntimeError catch (e) {
