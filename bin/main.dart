@@ -28,7 +28,6 @@ Never fail(String message) {
 
 void main(List<String> arguments) {
   if (arguments.isEmpty) {
-    // fail('expected one source-file path');
     runrepl();
     return;
   }
@@ -108,6 +107,7 @@ void run(String source, bool replMode, {bool parse = false, eval = false}) {
                 if (replMode) stderr.writeln('lab1: ${errorNames[error.$1]} at line ${error.$2}: ${error.$3.trimRight()}');
                 if (!replMode) fail_scanner('${errorNames[error.$1]} at line ${error.$2}: ${error.$3.trimRight()}');   
             }
+            
             // do not parse the failed tokenization
             return;
         }  
@@ -122,7 +122,7 @@ void run(String source, bool replMode, {bool parse = false, eval = false}) {
                     if (replMode) stderr.writeln('lab2: $error');
                     if (!replMode) fail_parser('$error');   
                 }
-                //if (!replMode) fail_parser('parsing failed.');
+          
                 // do not evaluate failed parsing
                 return;
 
