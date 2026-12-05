@@ -56,7 +56,7 @@ class Evaluator {
             // unimplemented cases throws runtime error as they are not yet supported as of now
             case Assignment node:
                 // TODO: same as Variable
-                // hint: there is nothing to assign to yet, so do not evaluate node.value
+                // nothing to assign to yet, so do not evaluate node.value
                 throw RuntimeError(node.name, 'Assignment is not yet implemented.');
 
             case Call node:
@@ -117,7 +117,7 @@ class Evaluator {
                 final result = pow(l.toDouble(), r).toDouble();
                 
                 if (result.isNaN) throw RuntimeError(op, 'Result of the exponent is not a number.');
-                if (result.isInfinite) throw RuntimeError(op, 'Result of the exponent is infinite.');
+                if (result.isInfinite) throw RuntimeError(op, 'Result of the exponent is infinity.');
 
                 return result;
 
