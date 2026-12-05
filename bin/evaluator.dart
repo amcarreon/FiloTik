@@ -51,18 +51,15 @@ class Evaluator {
 
             // (node that is always an error for now): no variables until Lab 4
             case Variable node:
-                //throw RuntimeError(node.name, "Undefined variable: '${node.name.lexeme}'.");
-                throw UnimplementedError('Variable');
+                throw RuntimeError(node.name, "Undefined variable: '${node.name.lexeme}'.");
 
-            // unimplemented cases throws runtime error as they are not yet supported as of now
+            // unimplemented cases throws UnimplementedError as they are not yet supported as of now
             case Assignment node:
                 // TODO: same as Variable
                 // nothing to assign to yet, so do not evaluate node.value
-                // throw RuntimeError(node.name, 'Assignment is not yet implemented.');
                 throw UnimplementedError('Assignment');
             case Call node:
                 // TODO: same as Variable, but for functions (Lab 5)
-                //throw RuntimeError(node.name, 'Function call is not yet implemented.');
                 throw UnimplementedError('Call');
                 
             case Input node:
