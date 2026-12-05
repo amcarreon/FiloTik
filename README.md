@@ -359,3 +359,4 @@ approval of your own work.]
 | Lab 2 | added grammar, added parser, added ast printer |
 | Lab 3 | added unary negation (`-x`, `-(4 + 5)`), added operation evaluators, changes in error printing format |
 | README.md for Lab 3 | added documentation, design decisions, limitations |
+| Lab 4 | added environment, evaluator for var and assign, execute declarations/statements |
