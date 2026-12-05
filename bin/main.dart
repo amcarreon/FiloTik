@@ -129,7 +129,17 @@ void run(String source, bool replMode, {bool parse = false, eval = false}) {
             } 
 
             if (eval) {
-                _evaluateProg(program, replMode);
+                final evaluator = Evaluator();
+                try {
+                  for (final source in program.declarations) {
+                    if (source is ExprStatement) {
+                      stdout.writeln(evaluator.stringify(evaluator.evaluate(source.expression)));
+                    }
+                  }
+                } on RuntimeError catch (e) {
+                  stderr.writeln('[line ${e.token.line}] Runtime error: ${e.message}');
+                  if (!replMode) exit(70);
+                }
             } 
             
             else if(program.declarations.isNotEmpty) {
@@ -141,18 +151,4 @@ void run(String source, bool replMode, {bool parse = false, eval = false}) {
         stderr.writeln('internal error: $error');
         if (!replMode) exit(70);
     }
-}
-
-void _evaluateProg(Program program, bool replMode) {
-  final evaluator = Evaluator();
-  try {
-    for (final source in program.declarations) {
-      if (source is ExprStatement) {
-        stdout.writeln(evaluator.stringify(evaluator.evaluate(source.expression)));
-      }
-    }
-  } on RuntimeError catch (e) {
-    stderr.writeln('[line ${e.token.line}] Runtime error: ${e.message}');
-    if (!replMode) exit(70);
-  }
 }
