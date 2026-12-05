@@ -1,0 +1,4 @@
+4 + 9;;                     SKL; expect: 13
+5 % 2;;                     SKL; expect: 1
+2 % 0;;                     SKL; expect runtime error: Cannot take a remainder by 0.
+"should not reach this";;   SKL; expect nothing

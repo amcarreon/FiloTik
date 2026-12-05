@@ -1,0 +1,4 @@
+"welcome to FiloTik!";;                          SKL; expect: welcome to FiloTik!
+"hi, is this a comment?";;                       SKL; expect: hi, is this a comment?
+"SKL: i'm not a comment, but string :IYKYK";;    SKL; expect: SKL: i'm not a comment, but string :IYKYK
+"SKL.";;                                         SKL; expect: SKL.
