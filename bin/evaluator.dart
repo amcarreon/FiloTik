@@ -201,22 +201,18 @@ class Evaluator {
             // evaluates initializer first before defining
             final value = evaluate(node.initializer);
             _environment.define(node.name.lexeme, value);
-            return;
 
         case ExprStatement node:
             // evaluate expr
             evaluate(node.expression);
-            return;
 
         case PrintStatement node:
             // evaluate, then write
             stdout.writeln(stringify(evaluate(node.expression)));
-            return;
 
         case BlockStatement node:
             // run block in new scope
-            executeBlock(node.declarations, _environment);
-            return;
+            executeBlock(node.declarations, Environment(_environment));
 
         // TODO: in Lab 5
         case FuncDeclaration node:
