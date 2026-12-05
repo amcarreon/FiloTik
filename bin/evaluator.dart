@@ -2,6 +2,7 @@ import 'ast_nodes.dart';
 import 'runtime_errors.dart';
 import 'token.dart';
 import 'dart:math';
+import 'dart:io';
 
 // walks the tree from the parser and returns values
 // waley = null, omsim/nonsince = bool, numbers = num, strings = String
@@ -41,6 +42,8 @@ class Evaluator {
                     return _isTruthy(evaluate(node.right));
                 }
 
+                throw RuntimeError(node.operator, "Unknown logical operator: '${node.operator.lexeme}'.");
+
             case Index node:
                 final target = evaluate(node.target);
                 final index = evaluate(node.index);
@@ -48,23 +51,22 @@ class Evaluator {
 
             // (node that is always an error for now): no variables until Lab 4
             case Variable node:
-                throw RuntimeError(node.name, "Undefined variable '${node.name.lexeme}'.");
+                throw RuntimeError(node.name, "Undefined variable: '${node.name.lexeme}'.");
 
+            // unimplemented cases throws runtime error as they are not yet supported as of now
             case Assignment node:
                 // TODO: same as Variable
                 // hint: there is nothing to assign to yet, so do not evaluate node.value
-                throw UnimplementedError('Assignment');
+                throw RuntimeError(node.name, 'Assignment is not yet implemented.');
 
             case Call node:
                 // TODO: same as Variable, but for functions (Lab 5)
-                throw UnimplementedError('Call');
+                throw RuntimeError(node.name, 'Function call is not yet implemented.');
 
             case Input node:
-                // TODO: show the prompt if there is one, then return the line that was typed
-                // hint: node.prompt can be null, check before evaluating (node.prompt!)
-                // hint: import dart:io, then stdout.write(...) and stdin.readLineSync()
-                // hint: the prompt is a value, so print it through stringify()
-                throw UnimplementedError('Input');
+                final prompt = node.prompt;
+                if (prompt != null) stdout.write(stringify(evaluate(prompt)));
+                return stdin.readLineSync();
         }
     }
 
@@ -77,13 +79,10 @@ class Evaluator {
                 throw RuntimeError(op, 'Operand must be a number.');
 
             case TokenType.logicNot:
-                // TODO: mama_mo
-                // hint: never an error, any value is either truthy or not
-                // hint: one line with _isTruthy
-                throw UnimplementedError('not');
+                return !_isTruthy(right);
 
             default:
-                throw UnimplementedError('unary ${op.lexeme}');
+                throw RuntimeError(op, "Unknown unary operator: '${op.lexeme}'.");
         }
     }
 
@@ -91,7 +90,6 @@ class Evaluator {
     Object? _binary(Token op, Object? left, Object? right) {
         switch (op.type) {
             // ARITHMETIC: needs two numbers, returns a number
-
             // _numbers checks both sides and gives them back as num
             case TokenType.sub:
                 final (l, r) = _numbers(op, left, right);
@@ -101,16 +99,19 @@ class Evaluator {
                 final (l, r) = _numbers(op, left, right);
                 return l * r;
 
+            // undefined at divided by 0: RuntimeError
             case TokenType.div:
                 final (l, r) = _numbers(op, left, right);
                 if (r == 0) throw RuntimeError(op, 'Cannot divide the number by 0.');
                 return l / r;
 
+            // division by 0 is error, cannot determine remainder: RuntimeError
             case TokenType.modulo:
                 final (l, r) = _numbers(op, left, right);
                 if (r == 0) throw RuntimeError(op, 'Cannot take a remainder by zero.');
                 return l % r;
 
+            // infinite or NaN result throws error
             case TokenType.exponent:
                 final (l, r) = _numbers(op, left, right);
                 final result = pow(l.toDouble(), r).toDouble();
@@ -123,13 +124,11 @@ class Evaluator {
             case TokenType.add:
                 // addition of two numbers evaluates their sum
                 if (left is num && right is num) return left + right;
-                // addition of two Strings concantenates the strings
+                // addition of two strings concatenates them
                 if (left is String && right is String) return left + right;
-                throw RuntimeError(op, 'Operands must be two numbers or two Strings');
+                throw RuntimeError(op, 'Operands must be two numbers or two strings');
 
             // COMPARISON: needs two numbers, returns a bool
-
-            // same as sub, only the operator changes
             case TokenType.less:
                 final (l, r) = _numbers(op, left, right);
                 return l < r;
@@ -147,7 +146,6 @@ class Evaluator {
                 return l >= r;
 
             // EQUALITY: any two values, returns a bool, never an error
-
             // Dart == compares strings by content, and different types are just false
             case TokenType.equalEqual:
                 return left == right;
@@ -156,7 +154,7 @@ class Evaluator {
                 return left != right;
 
             default:
-                throw RuntimeError(op, 'Unknown binary operator: ${op.lexeme}.');
+                throw RuntimeError(op, "Unknown binary operator: '${op.lexeme}'.");
         }
     }
 
