@@ -1,0 +1,4 @@
+(6 + 7) * 2 - 10 / 5 + 2 ^ 9 % 5;;                    SKL; expect: 26
+1 + 2 * 3 > 6 at mama_mo (4 - 4 == 1);;               SKL; expect: omsim
+"n=" + "4" == "n=4";;                                 SKL; expect: omsim
+"hello" == 5;;                                        SKL; expect: nonsince

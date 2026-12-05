@@ -1,0 +1,15 @@
+1 == 1;;                        SKL; expect: omsim
+1 == 2;;                        SKL; expect: nonsince
+1 != 2;;                        SKL; expect: omsim
+1 != 1;;                        SKL; expect: nonsince
+"a" == "a";;                    SKL; expect: omsim
+"a" == "b";;                    SKL; expect: nonsince
+omsim == omsim;;                SKL; expect: omsim
+waley == waley;;                SKL; expect: omsim
+1 == "1";;                      SKL; expect: nonsince
+1 != "1";;                      SKL; expect: omsim
+0 == nonsince;;                 SKL; expect: nonsince
+0 == waley;;                    SKL; expect: nonsince
+waley == nonsince;;             SKL; expect: nonsince
+"omsim" == omsim;;              SKL; expect: nonsince
+2 == 2.0;;                      SKL; expect: omsim

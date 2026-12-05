@@ -1,0 +1,4 @@
+4 + 9;;                     SKL; expect: 13
+5.2 / 2;;                   SKL; expect: 2.6
+2 / 0;;                     SKL; expect runtime error: Cannot divide the number by 0.
+"should not reach this";;   SKL; expect nothing

@@ -1,0 +1,5 @@
+2 + 2 - 3 + 5;;             SKL; expect: 6
+4 * 4 % 2 * 9;;             SKL; expect: 0
+88 / 2 / 3 * 2 ^ 9;;        SKL; expect: 7509.333333333333
+9 / 3 % 2;;                 SKL; expect: 1
+7 ^ 2 ^ 3;;                 SKL; expect: 5764801
