@@ -4,7 +4,10 @@ import 'dart:io';
 import 'token.dart';
 import 'scanner.dart';
 import 'parser.dart';
+import 'ast_nodes.dart';
 import 'ast_printer.dart';
+import 'evaluator.dart';
+import 'runtime_errors.dart';
 
 
 Never fail_parser(String message) {
@@ -47,6 +50,13 @@ void main(List<String> arguments) {
     } on FileSystemException catch (error) {
       fail("cannot read '$path': ${error.message}");
     }
+  } else if (command == '--eval') {
+    try {
+      final source = File(path).readAsStringSync(encoding: utf8);
+      run(source, false, eval:true);
+    } on FileSystemException catch (error) {
+      fail("cannot read '$path': ${error.message}");
+    }
   } else {
     try {
       final source = File(path).readAsStringSync(encoding: utf8);
@@ -72,15 +82,15 @@ void runrepl() {
 
         if (line.trim().isEmpty) continue;
 
-        run(line, true, parse: true);        
+        run(line, true, eval: true);        
     }
 }
 
-void run(String source, bool replMode, {bool parse = false}) {
+void run(String source, bool replMode, {bool parse = false, eval = false}) {
     try {
         final scanner = Scanner(source);
         scanner.scanTokens();
-        if (!parse) {
+        if (!parse && !eval) {
             for (final token in scanner.tokens) {  
                 // prints tokens except EOF when error
                 if (scanner.errorFlag && token.type == TokenType.termFile) break;
@@ -105,7 +115,7 @@ void run(String source, bool replMode, {bool parse = false}) {
             return;
         }  
 
-        if (parse) {
+        if (parse || eval) {
             final parser = Parser(scanner.tokens);
             final program = parser.parse();
 
@@ -114,8 +124,16 @@ void run(String source, bool replMode, {bool parse = false}) {
                     stderr.writeln('lab2: $error');
                 }
                 if (!replMode) fail_parser('parsing failed.');
-            } else if (program.declarations.isNotEmpty) {
-                stdout.writeln(ASTPrinter().print(program));
+                return;
+
+            } 
+
+            if (eval) {
+                _evaluateProg(program, replMode);
+            } 
+            
+            else if(program.declarations.isNotEmpty) {
+              stdout.writeln(ASTPrinter().print(program));
             }
         }
 
@@ -123,4 +141,18 @@ void run(String source, bool replMode, {bool parse = false}) {
         stderr.writeln('internal error: $error');
         if (!replMode) exit(70);
     }
+}
+
+void _evaluateProg(Program program, bool replMode) {
+  final evaluator = Evaluator();
+  try {
+    for (final source in program.declarations) {
+      if (source is ExprStatement) {
+        stdout.writeln(evaluator.stringify(evaluator.evaluate(source.expression)));
+      }
+    }
+  } on RuntimeError catch (e) {
+    stderr.writeln('[line ${e.token.line}] Runtime error: ${e.message}');
+    if (!replMode) exit(70);
+  }
 }
