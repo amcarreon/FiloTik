@@ -1,0 +1,6 @@
+ang x = "outer";;
+{
+    ang x = "inner";;
+    imnida(x);;          SKL; expect: inner
+}
+imnida(x);;              SKL; expect: outer

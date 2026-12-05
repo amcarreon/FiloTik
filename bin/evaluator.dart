@@ -3,10 +3,14 @@ import 'runtime_errors.dart';
 import 'token.dart';
 import 'dart:math';
 import 'dart:io';
+import 'environment.dart';
 
 // walks the tree from the parser and returns values
 // waley = null, omsim/nonsince = bool, numbers = num, strings = String
 class Evaluator {
+    // determines scope
+    Environment _environment = Environment();
+
     Object? evaluate(Expression e) {
         switch (e) {
             // (node with no children): the parser already stored the value
@@ -49,20 +53,19 @@ class Evaluator {
                 final index = evaluate(node.index);
                 return _index(node.bracket, target, index);
 
-            // (node that is always an error for now): no variables until Lab 4
+            // gets name on the scope chain
             case Variable node:
-                //throw RuntimeError(node.name, "Undefined variable: '${node.name.lexeme}'.");
-                throw UnimplementedError('Variable');
+                return _environment.get(node.name);
 
-            // unimplemented cases throws runtime error as they are not yet supported as of now
+            // evaluates right side, then store
+            // order matters
             case Assignment node:
-                // TODO: same as Variable
-                // nothing to assign to yet, so do not evaluate node.value
-                // throw RuntimeError(node.name, 'Assignment is not yet implemented.');
-                throw UnimplementedError('Assignment');
+                final value = evaluate(node.value);
+                _environment.assign(node.name, value);
+                return value;
+
             case Call node:
-                // TODO: same as Variable, but for functions (Lab 5)
-                //throw RuntimeError(node.name, 'Function call is not yet implemented.');
+                // TODO: for functions (Lab 5)
                 throw UnimplementedError('Call');
                 
             case Input node:
@@ -189,5 +192,64 @@ class Evaluator {
         final text = value.toString();
         if (value is num && text.endsWith('.0')) return text.substring(0, text.length - 2);
         return text; // strings print without quotes
+    }
+
+    // STATEMENTS AND DECLARATIONS 
+    void execute(Declaration d) {
+      switch (d) {
+        case VarDeclaration node:
+            // evaluates initializer first before defining
+            final value = evaluate(node.initializer);
+            _environment.define(node.name.lexeme, value);
+
+        case ExprStatement node:
+            // evaluate expr
+            evaluate(node.expression);
+
+        case PrintStatement node:
+            // evaluate, then write
+            stdout.writeln(stringify(evaluate(node.expression)));
+
+        case BlockStatement node:
+            // run block in new scope
+            executeBlock(node.declarations, Environment(_environment));
+
+        // TODO: in Lab 5
+        case FuncDeclaration node:
+        case CondStatement node:
+        case WhileStatement node:
+        case ForStatement node:
+        case RetStatement node:
+        case BreakStatement node:
+        case ContStatement node:
+            // error as of now: not yet supported
+            throw UnimplementedError('Statements not supported yet');
+      }
+    }
+
+    // saves current environment, switch to block environment (scope),
+    // and executes the declarations inside it, then restores old environment
+    void executeBlock(List<Declaration> declarations, Environment scope) {
+        final prev = _environment;
+        try {
+          _environment = scope;
+          for(final d in declarations) {
+            execute(d);
+          }
+        } finally {
+          _environment = prev;
+        }
+    }
+
+    void interpret(Program program) {
+      // TODO: run the top-level declarations in the global scope
+      // for (final d in program.declarations) execute(d);
+      // do not catch RuntimeError here. main.dart handles them
+      // prints "[line N] Runtime error: ..." and chooses exit 70 for file mode
+      // or returns to the prompt for repl mode
+      // for the repl, a bare expression on a line should print its value,
+      // so main.dart needs to check d is ExprStatement and call
+      // stringify(evaluate(d.expr)) itself
+        throw UnimplementedError('interpret');
     }
 }
