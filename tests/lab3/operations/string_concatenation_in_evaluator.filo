@@ -1,0 +1,5 @@
+"Filo" + "Tik";;              SKL; expect: FiloTik
+"hello" + " " + "world";;     SKL; expect: hello world
+"fudge" + "e" + "bar";;       SKL; expect: fudgeebar
+"6" + "7";;                   SKL; expect: 67
+"3" + ".14" + " is pi";;      SKL; expect: 3.14 is pi

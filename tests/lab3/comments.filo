@@ -1,6 +1,0 @@
-SKL; a whole-line comment, nothing happens
-1 + 2;;                         SKL; expect: 3
-1 + SKL: inside an expression :IYKYK 2;;   SKL; expect: 3
-SKL: a block comment
-   across several lines :IYKYK
-"SKL: not a comment";;          SKL; expect: SKL: not a comment

@@ -4,3 +4,4 @@
 7 / 2;;       SKL; expect: 3.5
 -7 % 3;;      SKL; expect: 2
 2 ^ 3 ^ 2;;   SKL; expect: 512
+9 * 7;;       SKL; expect: 63
