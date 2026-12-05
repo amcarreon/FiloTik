@@ -105,13 +105,10 @@ void run(String source, bool replMode, {bool parse = false, eval = false}) {
                 4: 'unterminated block comment(s)',
             };
             for (final error in scanner.errorLines) {
-                stderr.writeln('lab1: ${errorNames[error.$1]} at line ${error.$2}: ${error.$3.trimRight()}');
+                if (replMode) stderr.writeln('lab1: ${errorNames[error.$1]} at line ${error.$2}: ${error.$3.trimRight()}');
+                if (!replMode) fail_scanner('${errorNames[error.$1]} at line ${error.$2}: ${error.$3.trimRight()}');   
             }
-
-            if (!replMode){
-                fail_scanner('tokenization failed.');   
-            }
-
+            // do not parse the failed tokenization
             return;
         }  
 
@@ -121,9 +118,12 @@ void run(String source, bool replMode, {bool parse = false, eval = false}) {
 
             if (parser.errors.isNotEmpty) {
                 for (final error in parser.errors) {
-                    stderr.writeln('lab2: $error');
+                    // stderr.writeln('lab2: $error');
+                    if (replMode) stderr.writeln('lab2: $error');
+                    if (!replMode) fail_parser('$error');   
                 }
-                if (!replMode) fail_parser('parsing failed.');
+                //if (!replMode) fail_parser('parsing failed.');
+                // do not evaluate failed parsing
                 return;
 
             } 
