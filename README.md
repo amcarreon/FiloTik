@@ -221,10 +221,10 @@ input         → "sabihinmona" "(" expression? ")"
 
 ### Scope and bindings
 
-- Redeclaration in the same scope: [allowed or an error]
+- Redeclaration in the same scope: allowed
 - Uninitialized variable holds: [value]
 - Shadowing: [behavior]
-- Undefined name: [static error with exit 65, or runtime error with exit 70]
+- Undefined name: runtime error exit 70
 
 ### Control flow and functions
 
@@ -245,7 +245,7 @@ input         → "sabihinmona" "(" expression? ")"
 
 Message format: 
 - For lab 1 (tokenization) and 2 (parsing): `lab*: [line #] [error message]` and exit 65
-- For lab 3 (evaluator): `[line #] Runtime error: [error message]` and exit 70
+- For lab 3 & 4 (evaluator & interpreter): `[line #] Runtime error: [error message]` and exit 70
 
 ```
 lab1: [line 1] Unrecognized character(s): @
@@ -359,4 +359,4 @@ approval of your own work.]
 | Lab 2 | added grammar, added parser, added ast printer |
 | Lab 3 | added unary negation (`-x`, `-(4 + 5)`), added operation evaluators, changes in error printing format |
 | README.md for Lab 3 | added documentation, design decisions, limitations |
-| Lab 4 | added environment, evaluator for var and assign, execute declarations/statements |
+| Lab 4 | added environment, evaluator for variable and assignment, execute declarations/statements, wire test & repl to main |
