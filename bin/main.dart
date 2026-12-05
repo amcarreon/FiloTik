@@ -98,14 +98,14 @@ void run(String source, bool replMode, {bool parse = false, eval = false}) {
         }
         if (scanner.errorFlag) {
             const errorNames = {
-                1: 'unrecognized character(s)',
-                2: 'unterminated string(s)',
-                3: 'invalid number(s)',
-                4: 'unterminated block comment(s)',
+                1: 'Unrecognized character(s)',
+                2: 'Unterminated string(s)',
+                3: 'Invalid number(s)',
+                4: 'Unterminated block comment(s)',
             };
             for (final error in scanner.errorLines) {
-                if (replMode) stderr.writeln('lab1: ${errorNames[error.$1]} at line ${error.$2}: ${error.$3.trimRight()}');
-                if (!replMode) fail_scanner('${errorNames[error.$1]} at line ${error.$2}: ${error.$3.trimRight()}');   
+                if (replMode) stderr.writeln('lab1: [line ${error.$2}] ${errorNames[error.$1]}: ${error.$3.trimRight()}');
+                if (!replMode) fail_scanner('[line ${error.$2}] ${errorNames[error.$1]}: ${error.$3.trimRight()}');   
             }
             
             // do not parse the failed tokenization
