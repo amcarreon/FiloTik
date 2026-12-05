@@ -108,7 +108,7 @@ class Evaluator {
             // division by 0 is error, cannot determine remainder: RuntimeError
             case TokenType.modulo:
                 final (l, r) = _numbers(op, left, right);
-                if (r == 0) throw RuntimeError(op, 'Cannot take a remainder by zero.');
+                if (r == 0) throw RuntimeError(op, 'Cannot take a remainder by 0.');
                 return l % r;
 
             // infinite or NaN result throws error
@@ -126,7 +126,7 @@ class Evaluator {
                 if (left is num && right is num) return left + right;
                 // addition of two strings concatenates them
                 if (left is String && right is String) return left + right;
-                throw RuntimeError(op, 'Operands must be two numbers or two strings');
+                throw RuntimeError(op, 'Operands must be two numbers or two strings.');
 
             // COMPARISON: needs two numbers, returns a bool
             case TokenType.less:
