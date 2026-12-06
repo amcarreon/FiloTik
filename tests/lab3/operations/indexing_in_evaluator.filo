@@ -1,0 +1,8 @@
+"abc"[0];;              SKL; expect: a
+"abc"[2];;              SKL; expect: c
+"FiloTik"[4];;          SKL; expect: T
+"abc"[1 + 0];;          SKL; expect: b
+"abc"[4 / 2];;          SKL; expect: c
+"abc"[0][0];;           SKL; expect: a
+"a" + "bc"[1];;         SKL; expect: ac
+"abc"[1] == "b";;       SKL; expect: omsim

@@ -1,0 +1,2 @@
+"abc"[2];;      SKL; expect: c
+"abc"[3];;      SKL; expect runtime error: Index out of range.
