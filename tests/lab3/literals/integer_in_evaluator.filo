@@ -1,0 +1,6 @@
+423;;               SKL; expect: 423
+1234567890;;        SKL; expect: 1234567890
+0;;                 SKL; expect: 0
+000000;;            SKL; expect: 0
+100000000000;;      SKL; expect: 100000000000
+0000000001;;        SKL; expect: 1

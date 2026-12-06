@@ -1,0 +1,3 @@
+1 - 1;;         SKL; expect: 0
+-"negate";;     SKL; expect runtime error: Operand must be a number.
+67;;            SKL; expect nothing

@@ -1,0 +1,14 @@
+SKL; line comment only                                SKL; expect nothing
+
+6 + 7;; SKL: i can see that :IYKYK                    SKL; expect: 13
+
+6 + SKL: inside an expression :IYKYK 7;;              SKL; expect: 13
+
+SKL: a block comment
+     cross several lines :IYKYK                       SKL; expect nothing
+
+"SKL: not a comment";;                                SKL; expect: SKL: not a comment
+
+SKL: nothing happens here :IYKYK "100" + "x huss";;   SKL; expect: 100x huss
+
+SKL: 2 + 2 = "lapu-lapu" :IYKYK                       SKL; expect nothing

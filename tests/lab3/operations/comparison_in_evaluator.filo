@@ -1,0 +1,11 @@
+1 < 2;;                         SKL; expect: omsim
+2 < 2;;                         SKL; expect: nonsince
+2 <= 2;;                        SKL; expect: omsim
+3 <= 2;;                        SKL; expect: nonsince
+2 > 2;;                         SKL; expect: nonsince
+2 >= 2;;                        SKL; expect: omsim
+3 > 2;;                         SKL; expect: omsim
+2 >= 3;;                        SKL; expect: nonsince
+-1 < 0;;                        SKL; expect: omsim
+1 + 1 < 3;;                     SKL; expect: omsim
+1 < 2 == 2 < 3;;                SKL; expect: omsim

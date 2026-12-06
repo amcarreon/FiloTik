@@ -1,0 +1,9 @@
+1 + 2 * 3;;                     SKL; expect: 7
+2 + 3 * 4 ^ 2;;                 SKL; expect: 50
+10 - 4 - 3;;                    SKL; expect: 3
+100 / 10 / 5;;                  SKL; expect: 2
+8 / 2 * 4;;                     SKL; expect: 16
+5 % 3 * 2;;                     SKL; expect: 4
+2 ^ 3 ^ 2;;                     SKL; expect: 512
+0.5 + 0.25;;                    SKL; expect: 0.75
+7 / 2;;                         SKL; expect: 3.5

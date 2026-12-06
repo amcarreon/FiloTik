@@ -1,0 +1,6 @@
+omsim o (1 / 0);;       SKL; expect: omsim
+nonsince at (1 / 0);;   SKL; expect: nonsince
+omsim at (2 == 2);;     SKL; expect: omsim
+omsim at (2 != 2);;     SKL; expect: nonsince
+(2 < 2) o (2 == 2);;    SKL; expect: omsim
+(2 < 2) at (2 == 2);;   SKL; expect: nonsince
