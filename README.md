@@ -222,9 +222,9 @@ input         → "sabihinmona" "(" expression? ")"
 ### Scope and bindings
 
 - Redeclaration in the same scope: allowed
-- Uninitialized variable holds: [value]
-- Shadowing: [behavior]
-- Undefined name: runtime error exit 70
+- Uninitialized variable holds: nothing; requires initializer in parser; throws syntax error (exit 65)
+- Shadowing: creates new binding for the inner block scope and lookups the value in the block finding the first one, searching outward
+- Undefined name: runtime error (exit 70)
 
 ### Control flow and functions
 
