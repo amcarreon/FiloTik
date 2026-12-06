@@ -53,14 +53,12 @@ class Evaluator {
             case Variable node:
                 throw RuntimeError(node.name, "Undefined variable: '${node.name.lexeme}'.");
 
-            // unimplemented cases throws UnimplementedError as they are not yet supported as of now
             case Assignment node:
-                // TODO: same as Variable
                 // nothing to assign to yet, so do not evaluate node.value
-                throw UnimplementedError('Assignment');
+                throw RuntimeError(node.name, "Undefined variable: '${node.name.lexeme}'.");
             case Call node:
-                // TODO: same as Variable, but for functions (Lab 5)
-                throw UnimplementedError('Call');
+                // no functions until Lab 5, so every name being called is undefined
+                throw RuntimeError(node.name, "Undefined variable: '${node.name.lexeme}'.");
                 
             case Input node:
                 final prompt = node.prompt;
