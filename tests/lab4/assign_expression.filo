@@ -1,0 +1,9 @@
+ang x = 1;;
+ang r = (x = 15);;
+imnida(r);;              SKL; expect: 15
+imnida(x);;              SKL; expect: 15
+ang a = 0;;
+ang b = 0;;
+a = b = 7;;              SKL; right-associative, b is set first
+imnida(a);;              SKL; expect: 7
+imnida(b);;              SKL; expect: 7

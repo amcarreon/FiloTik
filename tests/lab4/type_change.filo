@@ -1,0 +1,4 @@
+ang x = 1;;
+imnida(x + 1);;          SKL; expect: 2
+x = "hi";;               SKL; dynamic typing, the type follows the value
+imnida(x + "!");;        SKL; expect: hi!
