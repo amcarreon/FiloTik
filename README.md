@@ -23,7 +23,7 @@ FiloTiknology (FiloTik) Language is a programming language designed specifically
 | `./run <file>` | Executes a program. Available from Lab 4. |
 | `./run --tokenize <file>` | Prints the token stream. |
 | `./run --parse <file>` | Prints the parsed tree. |
-| `./run --eval <file>` | Evaluates each expression and prints its value. |
+| `./run --eval <file>` | Evaluates each expression statement and prints its value. Other statements are skipped. |
 | `./run` | Starts the REPL for quick printing of expression and values. It runs the command line and evaluates after clicking enter. It keeps in session even after error, and reports error. REPL exits at `.exitrepl` or `Ctrl + C` key. |
 
 ### Exit Codes
@@ -196,6 +196,21 @@ input         → "sabihinmona" "(" expression? ")"
 
 ### Values and types
 
+Every FiloTik value is stored as a Dart `Object?`, and the evaluator asks it what it is with `is` checks (`value is num`, `value is String`).
+
+| FiloTik value | Dart value | Example |
+|---|---|---|
+| number | `num`: `int` for whole literals, `double` for decimal literals | `42`, `3.14` |
+| string | `String` | `"Uy!"` |
+| boolean | `bool` | `omsim` is `true`, `nonsince` is `false` |
+| nil | `null` | `waley` |
+
+Why `Object?`: Dart already gives one type that holds anything, with `?` admitting `null`, so it covers all four kinds without extra code. Every Dart object knows its own runtime type, so `is` works as the type tag, and numbers need no conversion because they are Dart numbers already. A wrapper class per value type was the alternative, but it would only repeat the tag Dart already keeps.
+
+- Whole numbers stay `int` and decimals stay `double`. Mixing them gives a `double`, and `/` always gives a `double` (`6 / 2` is `3.0`, printed as `3`).
+- Whole numbers are 64-bit and wrap around: `9223372036854775807 + 1` is `-9223372036854775808`.
+- `^` always computes with decimals, so `2 ^ 64` is `18446744073709552000` instead of wrapping.
+
 ### Value printing
 
 - __Numbers__: a trailing `.0` is dropped, so `5.0` prints as `5` and `2.5` stays `2.5`
@@ -216,7 +231,10 @@ input         → "sabihinmona" "(" expression? ")"
 - __Comparison__: number value [operator] number value, `2 < 3`
 - __Equality across types__: Equality in numbers evaluates whether they are the same value. `2 == 2.0` is `omsim` `2 == "two"` is `nonsince`.
 - __Logical Operators__: short-circuits when - Logical OR `o` is `omsim` if left side is already true; Logical AND `at` is `nonsince` if left side is already false.
-- __Division by zero__: runtime error
+- __Division by zero__: runtime error for both `/` and `%`
+- __Remainder__: `%` never returns a negative number, so `-7 % 3` is `2`
+- __Evaluation order__: left to right. In `a + b`, `a` is evaluated before `b`. `o` and `at` evaluate their right side only when the left side does not decide the answer.
+- __Calls__: functions arrive in Lab 5, so `yoohoo f()` is a runtime error for now: `Undefined variable 'f'.`
 - __Indexing__: strings only, and positions start at 0: `"abc"[0]` gives `a`. An index that is not a whole number, is negative, or is past the end is a runtime error.
 
 ### Scope and bindings
@@ -346,8 +364,9 @@ approval of your own work.]
 
 ## Known limitations
 
-- [What doesn't work, what is unimplemented, where behavior is worse than you
-  would like.]
+- `--eval` only evaluates expression statements. Declarations and other statements (`ang`, `imnida`, `pwidi`, ...) are skipped, so a variable declared in an `--eval` file stays undefined.
+- Whole numbers wrap around past 64 bits instead of raising an error.
+- Decimals are binary floating point, so `0.1 + 0.2` prints `0.30000000000000004`.
 - Use of REPL only reads one command line. Entering the input means submitting it for the language to evaluate and prints the output. Then, produces the next line for another expression.
 - Type casting or explicit type conversion is not yet supported in this language. Integer implicitly converts to float in arithmetic when one operand is a float with a decimal point that is not zero (e.g. `3.1`). 
 

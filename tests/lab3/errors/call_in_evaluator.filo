@@ -1,0 +1,1 @@
+yoohoo f();;    SKL; expect runtime error: Undefined variable 'f'.

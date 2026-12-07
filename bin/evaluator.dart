@@ -65,8 +65,8 @@ class Evaluator {
                 return value;
 
             case Call node:
-                // TODO: for functions (Lab 5)
-                throw UnimplementedError('Call');
+                // no functions until Lab 5, so every name being called is undefined
+                throw RuntimeError(node.name, "Undefined variable '${node.name.lexeme}'.");
                 
             case Input node:
                 final prompt = node.prompt;
