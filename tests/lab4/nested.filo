@@ -1,0 +1,10 @@
+ang a = 1;;
+{
+    ang b = 2;;
+    {
+        a = a + b;;      SKL; assignment reaches two scopes up
+        imnida(a);;      SKL; expect: 3
+    }
+    imnida(b);;          SKL; expect: 2
+}
+imnida(a);;              SKL; expect: 3
