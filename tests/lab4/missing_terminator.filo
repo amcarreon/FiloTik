@@ -1,0 +1,2 @@
+ang x = 1
+imnida(x);;              SKL; expect error: Expect ';;' after variable declaration

@@ -241,15 +241,17 @@ class Evaluator {
         }
     }
 
-    void interpret(Program program) {
-      // TODO: run the top-level declarations in the global scope
-      // for (final d in program.declarations) execute(d);
-      // do not catch RuntimeError here. main.dart handles them
-      // prints "[line N] Runtime error: ..." and chooses exit 70 for file mode
-      // or returns to the prompt for repl mode
-      // for the repl, a bare expression on a line should print its value,
-      // so main.dart needs to check d is ExprStatement and call
-      // stringify(evaluate(d.expr)) itself
-        throw UnimplementedError('interpret');
+    // runs top-level declarations in the global scope, each exactly once
+    // showExpressions: the REPL and --eval print a bare expression's value,
+    // plain ./run <file> discards it so only imnida produces output
+    // RuntimeError is not caught here: main.dart picks exit 70 or returns to the prompt
+    void interpret(Program program, {bool showExpressions = false}) {
+        for (final d in program.declarations) {
+            if (showExpressions && d is ExprStatement) {
+                stdout.writeln(stringify(evaluate(d.expression)));
+            } else {
+                execute(d);
+            }
+        }
     }
 }

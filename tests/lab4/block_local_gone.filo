@@ -1,0 +1,4 @@
+{
+    ang y = 1;;
+}
+imnida(y);;              SKL; expect runtime error: Undefined variable 'y'.

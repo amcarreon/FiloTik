@@ -1,0 +1,8 @@
+ang x = 1;;
+ang x = 2;;              SKL; same scope, replaces the old value
+imnida(x);;              SKL; expect: 2
+{
+    ang y = "a";;
+    ang y = "b";;
+    imnida(y);;          SKL; expect: b
+}

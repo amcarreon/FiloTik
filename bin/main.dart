@@ -4,16 +4,13 @@ import 'dart:io';
 import 'token.dart';
 import 'scanner.dart';
 import 'parser.dart';
-import 'ast_nodes.dart';
 import 'ast_printer.dart';
 import 'evaluator.dart';
 import 'runtime_errors.dart';
 
 
-Never fail_parser(String message) {
-    stderr.writeln('lab2: $message');
-    exit(65);
-}
+// one evaluator per process, so REPL lines share the same global scope
+final evaluator = Evaluator();
 
 Never fail_scanner(String message) {
   stderr.writeln('lab1: $message');
@@ -117,27 +114,17 @@ void run(String source, bool replMode, {bool parse = false, eval = false, execut
             final program = parser.parse();
 
             if (parser.errors.isNotEmpty) {
+                // report every recovered error, then reject without running anything
                 for (final error in parser.errors) {
-                    if (replMode) stderr.writeln('lab2: $error');
-                    if (!replMode) fail_parser('$error');   
+                    stderr.writeln('lab2: $error');
                 }
-          
-                // do not evaluate failed parsing
+                if (!replMode) exit(65);
                 return;
-
-            } 
+            }
 
             if (eval || execute) {
-                final evaluator = Evaluator();
                 try {
-                  for (final source in program.declarations) {
-                    if (source is ExprStatement) {
-                      stdout.writeln(evaluator.stringify(evaluator.evaluate(source.expression)));
-                    }
-                    if (execute) {
-                      evaluator.execute(source);
-                    }
-                  }
+                  evaluator.interpret(program, showExpressions: replMode || eval);
                 } on RuntimeError catch (e) {
                   stderr.writeln('[line ${e.token.line}] Runtime error: ${e.message}');
                   if (!replMode) exit(70);

@@ -1,0 +1,5 @@
+ang x = "outer";;
+{
+    x = "changed";;      SKL; no local x, so this updates the outer one
+}
+imnida(x);;              SKL; expect: changed

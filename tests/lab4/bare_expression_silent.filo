@@ -1,0 +1,2 @@
+ang x = 1;;
+x + 2;;                  SKL; expect nothing
