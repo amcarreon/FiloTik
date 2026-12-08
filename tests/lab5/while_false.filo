@@ -1,0 +1,2 @@
+whiletch (nonsince) { imnida("no");; }
+imnida("done");;                     SKL; expect: done
