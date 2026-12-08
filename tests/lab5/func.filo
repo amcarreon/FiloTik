@@ -1,0 +1,10 @@
+avisala greet() { 
+  imnida("hi");; 
+}
+
+avisala add(a, b) { 
+  ohsimon a + b;;   SKL; returnstmt
+}
+
+yoohoo greet();;                     SKL; expect: hi
+imnida(yoohoo add(2, 3));;           SKL; expect: 5
