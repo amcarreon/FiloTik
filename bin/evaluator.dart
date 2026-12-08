@@ -69,7 +69,7 @@ class Evaluator {
 
             // the only place calls are checked, so user and native functions get the same rules
             case Call node:
-                _evaluateCall(node);
+                return _evaluateCall(node);
                 
             case Input node:
                 final prompt = node.prompt;
