@@ -1,0 +1,6 @@
+SKL; conditions follow the Lab 3 truthiness rule: only waley and nonsince are falsey
+pwidi (0) { imnida("0 is truthy");; } dipindi { imnida("0 is falsey");; }                   SKL; expect: 0 is truthy
+pwidi ("") { imnida("empty string is truthy");; } dipindi { imnida("falsey");; }            SKL; expect: empty string is truthy
+pwidi (waley) { imnida("truthy");; } dipindi { imnida("waley is falsey");; }                SKL; expect: waley is falsey
+pwidi (nonsince) { imnida("truthy");; } dipindi { imnida("nonsince is falsey");; }          SKL; expect: nonsince is falsey
+pwidi (mama_mo waley) { imnida("mama_mo waley is truthy");; }                                SKL; expect: mama_mo waley is truthy

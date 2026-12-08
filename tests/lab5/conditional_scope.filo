@@ -1,0 +1,10 @@
+SKL; a branch is a block: ang inside it is local, = inside it updates the outer binding
+ang x = "outer";;
+ang changed = "no";;
+pwidi (omsim) {
+    ang x = "branch";;
+    imnida(x);;                 SKL; expect: branch
+    changed = "yes";;
+}
+imnida(x);;                     SKL; expect: outer
+imnida(changed);;               SKL; expect: yes

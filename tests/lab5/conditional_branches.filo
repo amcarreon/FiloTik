@@ -1,0 +1,16 @@
+SKL; each branch of pwidi / piro / dipindi is chosen by its own score
+ang score = 95;;
+pwidi (score >= 90) { imnida("A");; } piro (score >= 80) { imnida("B");; } dipindi { imnida("F");; }    SKL; expect: A
+
+score = 85;;
+pwidi (score >= 90) { imnida("A");; } piro (score >= 80) { imnida("B");; } dipindi { imnida("F");; }    SKL; expect: B
+
+score = 50;;
+pwidi (score >= 90) { imnida("A");; } piro (score >= 80) { imnida("B");; } dipindi { imnida("F");; }    SKL; expect: F
+
+SKL; no branch matches and there is no dipindi: nothing runs
+pwidi (score >= 90) { imnida("A");; } piro (score >= 80) { imnida("B");; }
+imnida("after");;        SKL; expect: after
+
+SKL; only the first truthy condition wins, even if a later one is also true
+pwidi (score > 10) { imnida("first");; } piro (score > 20) { imnida("second");; }    SKL; expect: first
