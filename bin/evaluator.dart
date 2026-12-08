@@ -4,6 +4,7 @@ import 'token.dart';
 import 'dart:math';
 import 'dart:io';
 import 'environment.dart';
+import 'callable.dart';
 
 // walks the tree from the parser and returns values
 // waley = null, omsim/nonsince = bool, numbers = num, strings = String
@@ -64,9 +65,20 @@ class Evaluator {
                 _environment.assign(node.name, value);
                 return value;
 
+            // the only place calls are checked, so user and native functions get the same rules
             case Call node:
-                // no functions until Lab 5, so every name being called is undefined
-                throw RuntimeError(node.name, "Undefined variable '${node.name.lexeme}'.");
+                // the callee first, then the arguments left to right, all in the caller's scope
+                final callee = _environment.get(node.name);
+                final arguments = [for (final argument in node.arguments) evaluate(argument)];
+
+                if (callee is! Callable) {
+                    throw RuntimeError(node.name, "Can only call functions.");
+                }
+                if (arguments.length != callee.arity) {
+                    throw RuntimeError(node.name, "Expected ${callee.arity} arguments but got ${arguments.length}.");
+                }
+
+                return callee.call(this, arguments);
                 
             case Input node:
                 final prompt = node.prompt;

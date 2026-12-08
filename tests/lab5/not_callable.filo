@@ -1,0 +1,3 @@
+SKL; a number is a value, not a function, so calling it is a runtime error
+ang edad = 21;;
+yoohoo edad();;          SKL; expect runtime error: Can only call functions.
