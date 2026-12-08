@@ -1,0 +1,9 @@
+ang i = 0;;
+whiletch (omsim) {
+  pwidi (i == 3) { aynakatulog;; }  SKL; breakstmt
+  imnida(i);;
+  i = i + 1;;
+}
+SKL; expect: 0
+SKL; expect: 1
+SKL; expect: 2
