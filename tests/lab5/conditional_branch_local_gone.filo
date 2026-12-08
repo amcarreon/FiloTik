@@ -1,0 +1,5 @@
+SKL; a name declared inside a branch is gone once the branch ends
+pwidi (omsim) {
+    ang secret = 1;;
+}
+imnida(secret);;                SKL; expect runtime error: Undefined variable 'secret'.

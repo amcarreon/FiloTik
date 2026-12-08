@@ -6,6 +6,8 @@ import 'dart:io';
 import 'environment.dart';
 import 'callable.dart';
 
+part 'fundamentals.dart';
+
 // walks the tree from the parser and returns values
 // waley = null, omsim/nonsince = bool, numbers = num, strings = String
 class Evaluator {
@@ -226,16 +228,27 @@ class Evaluator {
             // run block in new scope
             executeBlock(node.declarations, Environment(_environment));
 
-        // TODO: in Lab 5
-        case FuncDeclaration node:
+        // Lab 5 statements live in fundamentals.dart
         case CondStatement node:
+            _executeCond(node);
+
         case WhileStatement node:
+            _executeWhile(node);
+
         case ForStatement node:
-        case RetStatement node:
+            _executeFor(node);
+
         case BreakStatement node:
+            _executeBreak(node);
+
         case ContStatement node:
-            // error as of now: not yet supported
-            throw UnimplementedError('Statements not supported yet');
+            _executeContinue(node);
+
+        case FuncDeclaration node:
+            _executeFuncDecl(node);
+
+        case RetStatement node:
+            _executeReturn(node);
       }
     }
 
