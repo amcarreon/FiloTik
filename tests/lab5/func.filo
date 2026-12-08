@@ -3,7 +3,7 @@ avisala greet() {
 }
 
 avisala add(a, b) { 
-  ohsimon a + b;;   SKL; returnstmt
+  ohsimon(a + b);;   SKL; returnstmt
 }
 
 yoohoo greet();;                     SKL; expect: hi
