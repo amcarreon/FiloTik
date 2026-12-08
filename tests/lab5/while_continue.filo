@@ -1,0 +1,9 @@
+ang i = 0;;
+whiletch (i < 5) {
+  i = i + 1;;
+  pwidi (i % 2 == 0) { oops;; } SKL; continuestmt
+  imnida(i);;
+}
+SKL; expect: 1
+SKL; expect: 3
+SKL; expect: 5
