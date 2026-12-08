@@ -1,0 +1,8 @@
+forda (ang i = 0;; i < 5;; i = i + 1) {
+  pwidi (i == 2) { oops;; }  SKL; continuestmt
+  imnida(i);;
+}
+SKL; expect: 0
+SKL; expect: 1
+SKL; expect: 3
+SKL; expect: 4
