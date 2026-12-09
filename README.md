@@ -230,11 +230,11 @@ Why `Object?`: Dart already gives one type that holds anything, with `?` admitti
 - __Mixed types__: If the operands have different types, such as number and word, it will throw a runtime error. `"depende kung" + 3` throws runtime error: Operands must be two numbers or two strings.
 - __Comparison__: number value [operator] number value, `2 < 3`
 - __Equality across types__: Equality in numbers evaluates whether they are the same value. `2 == 2.0` is `omsim` `2 == "two"` is `nonsince`.
-- __Logical Operators__: short-circuits when - Logical OR `o` is `omsim` if left side is already true; Logical AND `at` is `nonsince` if left side is already false.
+- __Logical Operators__: short-circuits when - Logical OR `o` is `omsim` if left side is already true; Logical AND `at` is `nonsince` if left side is already false. The result is always `omsim` or `nonsince`, never an operand, so `waley o "hello"` is `omsim`.
 - __Division by zero__: runtime error for both `/` and `%`
 - __Remainder__: `%` never returns a negative number, so `-7 % 3` is `2`
 - __Evaluation order__: left to right. In `a + b`, `a` is evaluated before `b`. `o` and `at` evaluate their right side only when the left side does not decide the answer.
-- __Calls__: functions arrive in Lab 5, so `yoohoo f()` is a runtime error for now: `Undefined variable 'f'.`
+- __Calls__: `yoohoo f(a, b)` looks up `f`, evaluates the arguments left to right, then calls it. `f` must be a name, so `yoohoo f()()` is not valid syntax; store the result first (`ang g = yoohoo f();; yoohoo g();;`). Calling a value that is not a function is a runtime error: `Can only call functions.`
 - __Indexing__: strings only, and positions start at 0: `"abc"[0]` gives `a`. An index that is not a whole number, is negative, or is past the end is a runtime error.
 
 ### Paradigm and mutability
@@ -259,10 +259,13 @@ Why `Object?`: Dart already gives one type that holds anything, with `?` admitti
 | Binding | Visible from | Storage begins | Storage ends | Value / type can change |
 |---|---|---|---|---|
 | Global (`ang` at top level) | after its `ang` runs | when its `ang` runs | end of the program (or REPL session) | yes / yes |
-| Block-local (`ang` in `{ }`) | after its `ang` runs, to the closing `}` | when its `ang` runs | when the block exits | yes / yes |
+| Block-local (`ang` in `{ }`) | after its `ang` runs, to the closing `}` | when its `ang` runs | when the block exits, unless a function declared inside still refers to it | yes / yes |
+| Parameter | inside the function body | when the call starts | when the call returns, unless a function declared inside still refers to it | yes / yes |
+| Function (`avisala`) | after its `avisala` runs | when its `avisala` runs | like any other binding in that scope | yes / yes |
+| Native (`dugtong`, `meany`, `tuodbala`) | the whole program | before the first line runs | end of the program | yes / yes |
 
 - Binding time: name-to-storage and name-to-value are both bound at runtime, when the `ang` statement executes. The type is bound with each value, so it changes on assignment.
-- Storage categories: globals behave like static storage, alive for the whole run. Block locals are stack-dynamic: a block gets a fresh environment on entry, and it is discarded on exit since nothing can still refer to it yet (no closures until Lab 5).
+- Storage categories: globals behave like static storage, alive for the whole run. Block locals and parameters are stack-dynamic: a block or call gets a fresh environment on entry and drops it on exit. A closure is the exception: a function keeps the environment it was declared in, so that environment lives on (implicit heap-dynamic) for as long as the function value is reachable. Dart's garbage collector reclaims it after that.
 - Scope vs lifetime: leaving a block hides its names and ends their storage. When a runtime error escapes a block, the interpreter still restores the outer environment (a `finally`), so the REPL keeps working in global scope.
 
 ### Output
@@ -275,29 +278,43 @@ Why `Object?`: Dart already gives one type that holds anything, with `?` admitti
 - Logical operators return: booleans (`omsim` or `nonsince`). Short-circuits logical OR `o` when the left side is already true, and the logical AND `at` when the left side is already false.
 - Dangling else binds to: cannot occur, `pwidi`, `piro`, and `dipindi` bodies must be blocks (`{ }`)
 - Closure capture of a loop variable: shared. The initializer variable is in one scope for the whole for-loop, closures get the latest value of the variable every increment. For variables declared inside the loop body, it is new every iteration since the block of the loop body has a new scope at each iteration.
+- Loops: `whiletch` checks its condition before each pass, so a false condition runs the body zero times. `forda` is run directly, not desugared into `whiletch`, so `oops` (continue) still runs the increment. Its initializer lives in the loop's own scope and is gone after the loop.
+- `aynakatulog` and `oops` stop or skip only the innermost loop. They are legal only inside a loop body, and a function declared inside a loop does not count as inside it. Using them anywhere else is a syntax error found before running: `Can't use 'aynakatulog' outside a loop` (exit 65).
+- Functions are values. `avisala` binds the function to its name in the current scope, and the name can be passed as an argument, returned, stored with `ang`, or printed (`<fn name>`, `<native fn dugtong>`).
+- Calls: each call gets a fresh environment whose parent is the environment where the function was declared (lexical scope), not the caller's. Parameters are defined there, so they are local to that call.
+- Function results: `ohsimon value;;` leaves the function at once, even from inside nested loops and `pwidi`s, and gives `value`. A bare `ohsimon;;` gives `waley`.
 - Function with no return statement produces: `waley`
+- `ohsimon` is legal only inside a function body. At top level it is a syntax error: `Can't use 'ohsimon' outside a function` (exit 65).
+- Closure capture: escaping closures are supported. A function returned from another function keeps the variables of the call that made it, and each call makes new ones, so two counters from one factory count separately (`tests/lab5/closure_counter.filo`).
+- Recursion and mutual recursion: a function can call itself or a function declared after it, since names are looked up when the call runs. Calls can nest 1000 deep; one more is a runtime error, `Stack overflow.`, instead of crashing the interpreter.
 - Arity mismatch throws runtime error that exit 70 with message: `[line #] Runtime error: Expected <number of callee arity> arguments but got <number of callee args>.`
 
 ## Native functions
 
-Both are defined in the global scope before the program runs, so a script can shadow them with its own `ang` or `avisala` of the same name. They take any number of arguments, so the arity check is skipped for them; each checks its own arguments instead.
+All three are defined in the global scope before the program runs, so a script can shadow them with its own `ang` or `avisala` of the same name. `dugtong` and `meany` take any number of arguments, so the arity check is skipped for them and each checks its own arguments instead. `tuodbala` takes none, and the usual arity check applies.
 
 | Name | Arguments | Returns | Notes |
 |---|---|---|---|
 | `dugtong` | any number, all numbers | number | the sum of the arguments; `yoohoo dugtong()` is `0`. A non-number argument is a runtime error: `dugtong only takes numbers.` |
 | `meany` | one or more, all numbers | number | the average of the arguments, so `yoohoo meany(1, 2)` is `1.5`. No arguments is a runtime error: `meany needs at least 1 argument.` A non-number is `meany only takes numbers.` |
+| `tuodbala` | none | boolean | a coin flip: `omsim` or `nonsince` at random, different on each call and each run. Passing an argument is a runtime error: `Expected 0 arguments but got 1.` |
 
 
 ## Errors and diagnostics
 
 Message format: 
 - For lab 1 (tokenization) and 2 (parsing): `lab*: [line #] [error message]` and exit 65
-- For lab 3 & 4 (evaluator & interpreter): `[line #] Runtime error: [error message]` and exit 70
+- For lab 3 to 5 (evaluator & interpreter): `[line #] Runtime error: [error message]` and exit 70
 
 ```
 lab1: [line 1] Unrecognized character(s): @
 lab2: [line 1] Error at ';;': Expect expression
+lab2: [line 3] Error at 'ohsimon': Can't use 'ohsimon' outside a function
 [line 1] Runtime error: Cannot divide the number by 0.
+[line 2] Runtime error: Expected 2 arguments but got 1.
+[line 2] Runtime error: Can only call functions.
+[line 1] Runtime error: Stack overflow.
+[line 1] Runtime error: dugtong only takes numbers.
 ```
 
 | Failure | Exit code |
@@ -317,7 +334,9 @@ lab2: [line 1] Error at ';;': Expect expression
 | tests/lab4 | Context | inline | none |
 | tests/lab5 | Functions | inline | none |
 
-- `.filo` files extension have corresponding `.expected` files in `tests/lab*/*` folder, each having a `tests/lab*/manifest.json` with `.filo` in `ext` field, except for lab4 that only contains inline comments of expected values (`SKL; expect <value>`) for the evaluated expressions.
+- Every `tests/lab*` folder has a `manifest.json` with `.filo` in its `ext` field.
+- Lab 1 and lab 2 use sidecar mode: each `.filo` test has a matching `.expected` file (and a `.exit` file when it should fail).
+- Lab 3 to lab 5 use inline mode: the expected output sits in the test file itself as `SKL; expect: <value>` comments, one per printed line, in order.
 - Reading the inline comments for errors and empty values are the following:
   - Runtime errors inline comment: `SKL; expect runtime error: <error message>`
   - Lexical, syntax, or parser errors inline comment: `SKL; expect error: <error message>`
@@ -335,25 +354,63 @@ python3 run_tests.py tests/lab1
 python3 run_tests.py tests/lab2
 python3 run_tests.py tests/lab3
 python3 run_tests.py tests/lab4
+python3 run_tests.py tests/lab5
 ```
 
 ## Sample code
 
+The example programs live in `examples/`. Build once with `./build.sh`, then run any of them with `./run`:
+
+| Program | What it shows | Run it with |
+|---|---|---|
+| `grade_report.filo` | averages quiz scores with `meany`, curves them with a function made by another function, and picks a letter grade with `pwidi`/`piro`/`dipindi` | `./run examples/grade_report.filo` |
+| `tindahan_simulation.filo` | a week at a sari-sari store: a `forda` over seven days, a closure that makes repeatable random demand, and restocking when stock runs low | `./run examples/tindahan_simulation.filo` |
+| `bill_split_assignment.filo` | assignment reaching an outer variable from inside blocks (Lab 4) | `./run examples/bill_split_assignment.filo` |
+| `senior_discount_shadowing.filo` | an inner `ang` shadowing an outer one (Lab 4) | `./run examples/senior_discount_shadowing.filo` |
+
+A short program, from `examples/grade_report.filo`:
+
 ```
-[a short program]
+avisala letter(score) {
+    pwidi (score >= 90) { ohsimon "A";; }
+    piro (score >= 80) { ohsimon "B";; }
+    piro (score >= 70) { ohsimon "C";; }
+    piro (score >= 60) { ohsimon "D";; }
+    dipindi { ohsimon "F";; }
+}
+
+avisala makeCurve(bonus) {
+    avisala curve(score) {
+        ang curved = score + bonus;;
+        pwidi (curved > 100) { ohsimon 100;; }
+        ohsimon curved;;
+    }
+    ohsimon curve;;
+}
+
+ang plusFive = yoohoo makeCurve(5);;
+ang final = yoohoo plusFive(yoohoo meany(85, 90, 95));;
+imnida(final);;
+imnida(yoohoo letter(final));;
 ```
 
 Output:
 
 ```
-[its output]
+95
+A
 ```
 
 ## Design rationale
 
-[Why the language is the way it is. Cover the choices that surprised you, the
-features you cut, and the decisions you reversed. Specific reasons, not
-approval of your own work.]
+- __Slang keywords__: every keyword is Filipino online slang (`ang`, `pwidi`, `yoohoo`, `ohsimon`), so the language reads like a chat thread. The cost is that the keywords say nothing to someone outside that culture, so the keyword table above matters.
+- __Blocks required after `pwidi`, `piro`, `dipindi`__: forcing `{ }` means the dangling-else problem cannot happen, and `piro` gives else-if without nesting.
+- __`forda` is not desugared__: desugaring into `whiletch` would make `oops` skip the increment and loop forever, so `forda` keeps its own evaluator case instead.
+- __Logical operators return booleans__: `o` and `at` always give `omsim` or `nonsince`. That is easier to explain than returning an operand, but it gives up the `value o default` idiom.
+- __Undefined names are caught at runtime__: this keeps mutual recursion working without a separate resolver pass, at the cost of finding a misspelled name only when that line runs.
+- __Calls need `yoohoo` and a name__: `yoohoo f(x)` keeps the call visible in the source, but it means a returned function has to be stored before it can be called.
+- __Natives take any number of arguments__: `dugtong` and `meany` are variadic (arity `-1`) because summing or averaging a fixed count is not useful. They check their own arguments, and their errors still carry the call's line.
+- __What writing the examples showed__: printing a label next to a number takes two `imnida` lines, because `"text" + 1` is an error and there is no number-to-string conversion. With no lists, per-day data in the store simulation has to be folded into running totals as it goes.
 
 ## Known limitations
 
@@ -361,6 +418,11 @@ approval of your own work.]
 - Decimals are binary floating point, so `0.1 + 0.2` prints `0.30000000000000004`.
 - Use of REPL only reads one command line. Entering the input means submitting it for the language to evaluate and prints the output. Then, produces the next line for another expression.
 - Type casting or explicit type conversion is not yet supported in this language. Integer implicitly converts to float in arithmetic when one operand is a float with a decimal point that is not zero (e.g. `3.1`). 
+- No number-to-string conversion, so a number cannot be joined to text with `+`; print the label and the number with separate `imnida` statements.
+- No lists or other collections. A program that needs many values has to keep running totals instead.
+- A call must name the function (`yoohoo f(x)`), so a call cannot be applied straight to another call's result (`yoohoo f()()`).
+- Calls can nest at most 1000 deep. Deeper recursion stops with the runtime error `Stack overflow.` (exit 70), even when the host could go further.
+- A closure made in a `forda` loop sees the loop's initializer variable as one shared variable, so every such closure sees its last value (`tests/lab5/loop_capture.filo`).
 
 ## Changelog
 
@@ -370,3 +432,4 @@ approval of your own work.]
 | Lab 2 | added grammar, added parser, added ast printer |
 | Lab 3 | added unary negation (`-x`, `-(4 + 5)`), added operation evaluators, changes in error printing format |
 | Lab 4 | added ang declarations, assignment, blocks with lexical scope, imnida output, file and REPL execution |
+| Lab 5 | added pwidi/piro/dipindi conditionals, whiletch and forda loops with aynakatulog and oops, avisala functions with ohsimon, closures, recursion with a stack-overflow error, the dugtong, meany, and tuodbala natives, arity checks, and the rule that ohsimon, aynakatulog, and oops are rejected outside a function or loop |
