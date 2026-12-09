@@ -272,11 +272,11 @@ Why `Object?`: Dart already gives one type that holds anything, with `?` admitti
 
 ### Control flow and functions
 
-- Logical operators return: booleans
+- Logical operators return: booleans (`omsim` or `nonsince`). Short-circuits logical OR `o` when the left side is already true, and the logical AND `at` when the left side is already false.
 - Dangling else binds to: cannot occur, `pwidi`, `piro`, and `dipindi` bodies must be blocks (`{ }`)
-- Closure capture of a loop variable: [per iteration, or shared]
-- Function with no return statement produces: [value]
-- Arity mismatch: [message and exit code]
+- Closure capture of a loop variable: shared. The initializer variable is in one scope for the whole for-loop, closures get the latest value of the variable every increment. For variables declared inside the loop body, it is new every iteration since the block of the loop body has a new scope at each iteration.
+- Function with no return statement produces: `waley`
+- Arity mismatch throws runtime error that exit 70 with message: `[line #] Runtime error: Expected <number of callee arity> arguments but got <number of callee args>.`
 
 ## Native functions
 
