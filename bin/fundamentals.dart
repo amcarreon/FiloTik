@@ -49,7 +49,7 @@ extension Fundamentals on Evaluator {
         try {
           if (init != null) execute(init);
 
-          while (condition == null || _isTruthy(evaluate(condition!))) {
+          while (condition == null || _isTruthy(evaluate(condition))) {
             try {
               execute(node.body);
             } on BreakSignal {
