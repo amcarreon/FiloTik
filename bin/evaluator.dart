@@ -259,10 +259,15 @@ class Evaluator {
     // showExpressions: the REPL and --eval print a bare expression's value,
     // plain ./run <file> discards it so only imnida produces output
     // RuntimeError is not caught here: main.dart picks exit 70 or returns to the prompt
-    void interpret(Program program, {bool showExpressions = false}) {
+    void interpret(Program program, {bool repl = false, bool eval = false}) {
         for (final d in program.declarations) {
-            if (showExpressions && d is ExprStatement) {
-                stdout.writeln(stringify(evaluate(d.expression)));
+            if (repl && d is ExprStatement) {
+                final value = evaluate(d.expression);
+                if (repl && value != null) {    // REPL mode ignores null values
+                  stdout.writeln(stringify(value));
+                }
+            } else if (eval && d is ExprStatement) {
+              stdout.writeln(stringify(evaluate(d.expression)));
             } else {
                 execute(d);
             }

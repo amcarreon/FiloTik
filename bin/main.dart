@@ -124,7 +124,7 @@ void run(String source, bool replMode, {bool parse = false, eval = false, execut
 
             if (eval || execute) {
                 try {
-                  evaluator.interpret(program, showExpressions: replMode || eval);
+                  evaluator.interpret(program, repl: replMode, eval: eval);
                 } on RuntimeError catch (e) {
                   stderr.writeln('[line ${e.token.line}] Runtime error: ${e.message}');
                   if (!replMode) exit(70);
