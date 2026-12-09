@@ -314,50 +314,13 @@ lab2: [line 1] Error at ';;': Expect expression
 | tests/lab4 | Context | inline | none |
 | tests/lab5 | Functions | inline | none |
 
-- `.filo` files extension have corresponding `.expected` files in `tests/lab*/*` folder, each having a `tests/lab*/manifest.json` with `.filo` in `ext` field. 
+- `.filo` files extension have corresponding `.expected` files in `tests/lab*/*` folder, each having a `tests/lab*/manifest.json` with `.filo` in `ext` field, except for lab4 that only contains inline comments of expected values (`SKL; expect <value>`) for the evaluated expressions.
+- Reading the inline comments for errors and empty values are the following:
+  - Runtime errors inline comment: `SKL; expect runtime error: <error message>`
+  - Lexical, syntax, or parser errors inline comment: `SKL; expect error: <error message>`
+  - No expected value: `SKL; expect nothing`
 
-```
-tests/lab0
-  tests/lab0/hello.filo
-
-tests/lab1
-  tests/lab1/comments
-  tests/lab1/declarations
-  tests/lab1/empty
-  tests/lab1/invalid_characters
-  tests/lab1/keywords
-  tests/lab1/multi_line_inputs
-  tests/lab1/numbers
-  tests/lab1/operators
-    tests/lab1/operators/arithmetic
-    tests/lab1/operators/assignment
-    tests/lab1/operators/block_delimiters
-    tests/lab1/operators/grouping_delimiters
-    tests/lab1/operators/literal_delimiters
-    tests/lab1/operators/relational
-    tests/lab1/operators/all_operators.filo
-  tests/lab1/strings
-
-tests/lab2
-  tests/lab2/associativity
-  tests/lab2/comments
-  tests/lab2/empty
-  tests/lab2/groupings
-  tests/lab2/indexing
-  tests/lab2/literals
-  tests/lab2/precedence
-  tests/lab2/rejections
-  tests/lab2/statements
-  tests/lab2/unary
-
-tests/lab3
-  tests/lab3/comments
-  tests/lab3/empty
-  tests/lab3/errors
-  tests/lab3/literals
-  tests/lab3/operations
-  tests/lab3/order
-```
+<br>
 
 __Run locally with:__
 
