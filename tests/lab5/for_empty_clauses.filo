@@ -1,0 +1,17 @@
+SKL; every forda clause is optional
+ang i = 0;;
+forda (;; i < 3;;) {
+  imnida(i);;                            SKL; expect: 0
+                                         SKL; expect: 1
+                                         SKL; expect: 2
+  i = i + 1;;
+}
+forda (;;;;) {
+  aynakatulog;;
+}
+imnida("lumabas");;                      SKL; expect: lumabas
+SKL; a false condition means zero repetitions
+forda (ang j = 0;; j < 0;; j = j + 1) {
+  imnida("never");;
+}
+imnida("tapos");;                        SKL; expect: tapos

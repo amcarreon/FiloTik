@@ -1,0 +1,11 @@
+SKL; senior discount: an inner price shadows the outer one
+ang price = 500;;
+
+{
+    ang price = price * 80 / 100;;   SKL; 20% off, only inside this block
+    imnida("Senior pays");;
+    imnida(price);;
+}
+
+imnida("Regular pays");;
+imnida(price);;                      SKL; the outer price is untouched

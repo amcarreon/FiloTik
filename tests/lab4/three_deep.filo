@@ -1,0 +1,18 @@
+ang a = "global a";;
+ang b = "global b";;
+ang c = "global c";;
+{
+    ang a = "outer a";;
+    {
+        ang b = "middle b";;
+        {
+            ang a = "inner a";;
+            imnida(a);;  SKL; expect: inner a
+            imnida(b);;  SKL; expect: middle b
+            imnida(c);;  SKL; expect: global c
+        }
+        imnida(a);;      SKL; expect: outer a
+    }
+    imnida(b);;          SKL; expect: global b
+}
+imnida(a);;              SKL; expect: global a

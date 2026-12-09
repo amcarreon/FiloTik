@@ -1,0 +1,7 @@
+ang x = "outer";;
+{
+    ang x = "inner";;    SKL; new x in this block, outer untouched
+    x = "changed";;      SKL; updates the inner x only
+    imnida(x);;          SKL; expect: changed
+}
+imnida(x);;              SKL; expect: outer

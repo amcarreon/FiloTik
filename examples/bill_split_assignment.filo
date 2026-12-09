@@ -1,0 +1,16 @@
+SKL; split a bill: each order adds to the outer total by assignment
+ang total = 0;;
+
+{
+    ang price = 150;;        SKL; local to this order
+    total = total + price;;  SKL; updates the outer total
+}
+{
+    ang price = 250;;        SKL; same name, new block, no clash
+    total = total + price;;
+}
+
+imnida("Total");;
+imnida(total);;
+imnida("Each of 2 pays");;
+imnida(total / 2);;

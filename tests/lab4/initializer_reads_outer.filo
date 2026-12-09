@@ -1,0 +1,6 @@
+ang x = 1;;
+{
+    ang x = x + 10;;     SKL; initializer runs before the inner x exists
+    imnida(x);;          SKL; expect: 11
+}
+imnida(x);;              SKL; expect: 1

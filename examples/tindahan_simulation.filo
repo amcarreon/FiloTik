@@ -1,0 +1,72 @@
+SKL; Tindahan: one week at a sari-sari store.
+SKL; Each day a few customers want some stock; the store sells what it can,
+SKL; restocks when it runs low, and reports the week at the end.
+SKL; Run it with: ./run examples/tindahan_simulation.filo
+
+SKL; a tiny random-number maker: next keeps its own state between calls,
+SKL; so the demand looks random but is the same on every run
+avisala makeRandom(seed) {
+    ang state = seed;;
+    avisala next(limit) {
+        state = (state * 37 + 11) % 101;;
+        ohsimon state % limit;;
+    }
+    ohsimon next;;
+}
+
+ang stock = 12;;
+ang cash = 0;;
+ang price = 15;;
+ang cost = 10;;
+
+SKL; sells up to what is on the shelf and gives back how many were sold
+avisala sell(wanted) {
+    ang sold = wanted;;
+    pwidi (wanted > stock) {
+        imnida("Kulang ang stock! Gusto ng customer:");;
+        imnida(wanted);;
+        sold = stock;;
+    }
+    stock = stock - sold;;
+    cash = cash + sold * price;;
+    ohsimon sold;;
+}
+
+avisala restock(amount) {
+    stock = stock + amount;;
+    cash = cash - amount * cost;;
+}
+
+ang demand = yoohoo makeRandom(7);;
+ang totalSold = 0;;
+ang bestDay = 0;;
+ang bestSold = -1;;
+
+forda (ang day = 1;; day <= 7;; day = day + 1) {
+    imnida("Araw");;
+    imnida(day);;
+
+    ang sold = yoohoo sell(yoohoo demand(6) + 1);;
+    imnida("Nabenta:");;
+    imnida(sold);;
+
+    totalSold = totalSold + sold;;
+    pwidi (sold > bestSold) {
+        bestSold = sold;;
+        bestDay = day;;
+    }
+
+    pwidi (stock < 4) {
+        imnida("Restock ng 10");;
+        yoohoo restock(10);;
+    }
+}
+
+imnida("Kabuuang nabenta:");;
+imnida(totalSold);;
+imnida("Pinakamabentang araw:");;
+imnida(bestDay);;
+imnida("Natirang stock:");;
+imnida(stock);;
+imnida("Pera sa kaha:");;
+imnida(cash);;

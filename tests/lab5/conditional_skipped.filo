@@ -1,0 +1,13 @@
+SKL; the branch not taken never runs, and conditions after the winning one are never evaluated
+SKL; both 1 / 0 below would be a runtime error if they ran, so this file only passes if they are skipped
+pwidi (nonsince) {
+    imnida(1 / 0);;
+} dipindi {
+    imnida("dipindi ran");;     SKL; expect: dipindi ran
+}
+
+pwidi (omsim) {
+    imnida("pwidi ran");;       SKL; expect: pwidi ran
+} piro (1 / 0 == 1) {
+    imnida("never");;
+}

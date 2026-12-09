@@ -1,0 +1,14 @@
+SKL; a pwidi inside a pwidi, every path taken once
+ang a = omsim;;
+ang b = omsim;;
+pwidi (a) { pwidi (b) { imnida("a and b");; } dipindi { imnida("a only");; } } dipindi { pwidi (b) { imnida("b only");; } dipindi { imnida("neither");; } }    SKL; expect: a and b
+
+b = nonsince;;
+pwidi (a) { pwidi (b) { imnida("a and b");; } dipindi { imnida("a only");; } } dipindi { pwidi (b) { imnida("b only");; } dipindi { imnida("neither");; } }    SKL; expect: a only
+
+a = nonsince;;
+b = omsim;;
+pwidi (a) { pwidi (b) { imnida("a and b");; } dipindi { imnida("a only");; } } dipindi { pwidi (b) { imnida("b only");; } dipindi { imnida("neither");; } }    SKL; expect: b only
+
+b = nonsince;;
+pwidi (a) { pwidi (b) { imnida("a and b");; } dipindi { imnida("a only");; } } dipindi { pwidi (b) { imnida("b only");; } dipindi { imnida("neither");; } }    SKL; expect: neither

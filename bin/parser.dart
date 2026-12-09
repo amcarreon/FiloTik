@@ -19,6 +19,11 @@ class Parser {
   Parser(this.tokens);
   int _current = 0;
   final errors = <ParseError>[];
+
+  // how many function bodies and loop bodies enclose the current token,
+  // so ohsimon outside a function and aynakatulog/oops outside a loop are rejected before running
+  int _funcDepth = 0;
+  int _loopDepth = 0;
   
   // helper functions
   Token _peek() => tokens[_current]; // reading current token, not consumed
@@ -112,8 +117,19 @@ class Parser {
 
     _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after parameters");
 
-    final body = _parseBlock();
-    
+    // a loop around the declaration does not reach into the body,
+    // so aynakatulog inside a function cannot break the caller's loop
+    final outerLoops = _loopDepth;
+    _loopDepth = 0;
+    _funcDepth++;
+    final BlockStatement body;
+    try {
+      body = _parseBlock();
+    } finally {
+      _funcDepth--;
+      _loopDepth = outerLoops;
+    }
+
     return FuncDeclaration(name, params, body);
   }
 
@@ -152,12 +168,14 @@ class Parser {
 
     if (_match([TokenType.repBreak])) {
       // break_stmt    → "aynakatulog" ";;"
+      _requireLoop(_previous());
       _consume(TokenType.termStatement, "Expect '${TokenType.termStatement.lexeme}' after '${TokenType.repBreak.lexeme}'");
       return BreakStatement();
     }
 
     if (_match([TokenType.repContinue])) {
       // continue_stmt → "oops" ";;"
+      _requireLoop(_previous());
       _consume(TokenType.termStatement, "Expect '${TokenType.termStatement.lexeme}' after '${TokenType.repContinue.lexeme}'");
       return ContStatement();
     }
@@ -219,7 +237,23 @@ class Parser {
     final condition = _parseExpression();
     _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after condition");
 
-    return WhileStatement(condition, _parseStatement());
+    return WhileStatement(condition, _parseLoopBody());
+  }
+
+  // parses a loop body with the loop counted, so aynakatulog and oops inside it are legal
+  Statement _parseLoopBody() {
+    _loopDepth++;
+    try {
+      return _parseStatement();
+    } finally {
+      _loopDepth--;
+    }
+  }
+
+  // aynakatulog and oops only mean something inside a loop; the error is recorded
+  // without throwing because the statement itself is well formed, so parsing goes on
+  void _requireLoop(Token keyword) {
+    if (_loopDepth == 0) errors.add(ParseError(keyword, "Can't use '${keyword.lexeme}' outside a loop"));
   }
 
   Statement _parseForLoop() {
@@ -248,11 +282,13 @@ class Parser {
     if (!_check(TokenType.parenR)) step = _parseExpression();
     _consume(TokenType.parenR, "Expect '${TokenType.parenR.lexeme}' after for clause");
 
-    return ForStatement(init, condition, step, _parseStatement());
+    return ForStatement(init, condition, step, _parseLoopBody());
   }
 
   Statement _parseReturn() {
     // return_stmt   → "ohsimon" expression? ";;"
+    final keyword = _previous();
+    if (_funcDepth == 0) errors.add(ParseError(keyword, "Can't use '${keyword.lexeme}' outside a function"));
 
     Expression? value;
     
@@ -431,10 +467,10 @@ class Parser {
   }
 
   Expression _parseUnary() {
-    // unary → ( "!" | "mama_mo" | "-" ) unary | index
-    // If TokenType.not, logicNot, or a negating sub is present, recursively
+    // unary → ( "mama_mo" | "-" ) unary | index
+    // If TokenType.logicNot or a negating sub is present, recursively
     // parse _parseUnary(); otherwise delegate to _parseIndex().
-    if (_match([TokenType.not, TokenType.logicNot, TokenType.sub]))
+    if (_match([TokenType.logicNot, TokenType.sub]))
     {
       final operator = _previous();
       final right = _parseUnary();

@@ -1,0 +1,6 @@
+forda (ang i = 0;; i < 10;; i = i + 1) {
+  pwidi (i == 2) { aynakatulog;; }
+  imnida(i);;
+}
+SKL; expect: 0
+SKL; expect: 1

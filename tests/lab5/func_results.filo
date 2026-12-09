@@ -1,0 +1,19 @@
+SKL; a function with no ohsimon, or a bare ohsimon, gives waley
+avisala nothing() {
+  ang x = 1;;
+}
+avisala bare() {
+  ohsimon;;
+}
+imnida(yoohoo nothing());;               SKL; expect: waley
+imnida(yoohoo bare());;                  SKL; expect: waley
+SKL; calls with several arguments, with results passed straight into other calls
+avisala add3(a, b, c) {
+  ohsimon a + b + c;;
+}
+imnida(yoohoo add3(1, 2, 3));;           SKL; expect: 6
+imnida(yoohoo add3(yoohoo add3(1, 1, 1), 2, 5));;    SKL; expect: 10
+avisala greeting(name) {
+  ohsimon "Hi, " + name;;
+}
+imnida(yoohoo greeting("Angel"));;       SKL; expect: Hi, Angel

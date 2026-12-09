@@ -1,0 +1,2 @@
+SKL; oops only means something inside a loop
+oops;;                                   SKL; expect error: Can't use 'oops' outside a loop

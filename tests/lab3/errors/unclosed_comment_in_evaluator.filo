@@ -1,0 +1,3 @@
+SKL; expect error: Unterminated block comment(s)
+SKL: this block never closes
+1 + 2;;

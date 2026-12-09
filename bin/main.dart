@@ -5,12 +5,12 @@ import 'token.dart';
 import 'scanner.dart';
 import 'parser.dart';
 import 'ast_printer.dart';
+import 'evaluator.dart';
+import 'runtime_errors.dart';
 
 
-Never fail_parser(String message) {
-    stderr.writeln('lab2: $message');
-    exit(65);
-}
+// one evaluator per process, so REPL lines share the same global scope
+final evaluator = Evaluator();
 
 Never fail_scanner(String message) {
   stderr.writeln('lab1: $message');
@@ -25,7 +25,6 @@ Never fail(String message) {
 
 void main(List<String> arguments) {
   if (arguments.isEmpty) {
-    // fail('expected one source-file path');
     runrepl();
     return;
   }
@@ -47,10 +46,17 @@ void main(List<String> arguments) {
     } on FileSystemException catch (error) {
       fail("cannot read '$path': ${error.message}");
     }
+  } else if (command == '--eval') {
+    try {
+      final source = File(path).readAsStringSync(encoding: utf8);
+      run(source, false, eval: true);
+    } on FileSystemException catch (error) {
+      fail("cannot read '$path': ${error.message}");
+    }
   } else {
     try {
       final source = File(path).readAsStringSync(encoding: utf8);
-      stdout.write(source);
+      run(source, false, execute: true);
     } on FileSystemException catch (error) {
       fail("cannot read '$path': ${error.message}");
     }
@@ -72,15 +78,15 @@ void runrepl() {
 
         if (line.trim().isEmpty) continue;
 
-        run(line, true, parse: true);        
+        run(line, true, execute: true);        
     }
 }
 
-void run(String source, bool replMode, {bool parse = false}) {
+void run(String source, bool replMode, {bool parse = false, eval = false, execute = false}) {
     try {
         final scanner = Scanner(source);
         scanner.scanTokens();
-        if (!parse) {
+        if (!parse && !eval && !execute) {
             for (final token in scanner.tokens) {  
                 // prints tokens except EOF when error
                 if (scanner.errorFlag && token.type == TokenType.termFile) break;
@@ -89,33 +95,44 @@ void run(String source, bool replMode, {bool parse = false}) {
         }
         if (scanner.errorFlag) {
             const errorNames = {
-                1: 'unrecognized character(s)',
-                2: 'unterminated string(s)',
-                3: 'invalid number(s)',
-                4: 'unterminated block comment(s)',
+                1: 'Unrecognized character(s)',
+                2: 'Unterminated string(s)',
+                3: 'Invalid number(s)',
+                4: 'Unterminated block comment(s)',
             };
             for (final error in scanner.errorLines) {
-                stderr.writeln('lab1: ${errorNames[error.$1]} at line ${error.$2}: ${error.$3.trimRight()}');
+                if (replMode) stderr.writeln('lab1: [line ${error.$2}] ${errorNames[error.$1]}: ${error.$3.trimRight()}');
+                if (!replMode) fail_scanner('[line ${error.$2}] ${errorNames[error.$1]}: ${error.$3.trimRight()}');   
             }
-
-            if (!replMode){
-                fail_scanner('tokenization failed.');   
-            }
-
+            
+            // do not parse the failed tokenization
             return;
         }  
 
-        if (parse) {
+        if (parse || eval || execute) {
             final parser = Parser(scanner.tokens);
             final program = parser.parse();
 
             if (parser.errors.isNotEmpty) {
+                // report every recovered error, then reject without running anything
                 for (final error in parser.errors) {
                     stderr.writeln('lab2: $error');
                 }
-                if (!replMode) fail_parser('parsing failed.');
-            } else if (program.declarations.isNotEmpty) {
-                stdout.writeln(ASTPrinter().print(program));
+                if (!replMode) exit(65);
+                return;
+            }
+
+            if (eval || execute) {
+                try {
+                  evaluator.interpret(program, repl: replMode, eval: eval);
+                } on RuntimeError catch (e) {
+                  stderr.writeln('[line ${e.token.line}] Runtime error: ${e.message}');
+                  if (!replMode) exit(70);
+                }
+            } 
+            
+            else if(program.declarations.isNotEmpty) {
+              stdout.writeln(ASTPrinter().print(program));
             }
         }
 

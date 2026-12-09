@@ -1,0 +1,2 @@
+avisala add(a, b) { ohsimon a + b;; }
+yoohoo add(1);;                          SKL; expect runtime error: Expected 2 arguments but got 1.

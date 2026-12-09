@@ -1,0 +1,3 @@
+SKL; ohsimon only means something inside a function, so this is rejected before running
+imnida("never");;
+ohsimon 5;;                              SKL; expect error: Can't use 'ohsimon' outside a function

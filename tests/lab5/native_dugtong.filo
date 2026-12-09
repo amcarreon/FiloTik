@@ -1,0 +1,6 @@
+SKL; dugtong adds every argument it gets, so it takes any number of them
+imnida(yoohoo dugtong(1, 2, 3));;        SKL; expect: 6
+imnida(yoohoo dugtong(2.5, 0.5));;       SKL; expect: 3
+imnida(yoohoo dugtong(-4, 1));;          SKL; expect: -3
+imnida(yoohoo dugtong(10));;             SKL; expect: 10
+imnida(yoohoo dugtong());;               SKL; expect: 0

@@ -1,0 +1,13 @@
+SKL; isEven calls isOdd before isOdd is declared; names are looked up at call time
+avisala isEven(n) {
+  pwidi (n == 0) { ohsimon omsim;; }
+  ohsimon yoohoo isOdd(n - 1);;
+}
+avisala isOdd(n) {
+  pwidi (n == 0) { ohsimon nonsince;; }
+  ohsimon yoohoo isEven(n - 1);;
+}
+imnida(yoohoo isEven(4));;               SKL; expect: omsim
+imnida(yoohoo isOdd(3));;                SKL; expect: omsim
+imnida(yoohoo isEven(7));;               SKL; expect: nonsince
+imnida(yoohoo isEven(0));;               SKL; expect: omsim

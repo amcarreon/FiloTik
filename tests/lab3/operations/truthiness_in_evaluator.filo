@@ -1,0 +1,10 @@
+mama_mo omsim;;                 SKL; expect: nonsince
+mama_mo nonsince;;              SKL; expect: omsim
+mama_mo waley;;                 SKL; expect: omsim
+mama_mo 0;;                     SKL; expect: nonsince
+mama_mo "";;                    SKL; expect: nonsince
+mama_mo "hi";;                  SKL; expect: nonsince
+mama_mo mama_mo 5;;             SKL; expect: omsim
+mama_mo mama_mo waley;;         SKL; expect: nonsince
+mama_mo (1 == 2);;              SKL; expect: omsim
+mama_mo 1 == 2;;                SKL; expect: nonsince
