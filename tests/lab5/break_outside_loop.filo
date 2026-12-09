@@ -1,0 +1,2 @@
+SKL; aynakatulog only means something inside a loop
+aynakatulog;;                            SKL; expect error: Can't use 'aynakatulog' outside a loop

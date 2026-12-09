@@ -1,0 +1,18 @@
+SKL; ohsimon leaves the whole function, even from inside a forda inside a whiletch
+avisala find() {
+  whiletch (omsim) {
+    forda (ang i = 0;; i < 9;; i = i + 1) {
+      pwidi (i == 3) { ohsimon i;; }
+    }
+  }
+  ohsimon 99;;
+}
+imnida(yoohoo find());;                  SKL; expect: 3
+avisala firstSquareOver(limit) {
+  ang i = 0;;
+  whiletch (omsim) {
+    pwidi (i * i > limit) { ohsimon i;; }
+    i = i + 1;;
+  }
+}
+imnida(yoohoo firstSquareOver(20));;     SKL; expect: 5

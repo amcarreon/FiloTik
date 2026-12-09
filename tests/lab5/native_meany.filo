@@ -1,0 +1,5 @@
+SKL; meany is the average of every argument it gets
+imnida(yoohoo meany(1, 2, 3));;          SKL; expect: 2
+imnida(yoohoo meany(1, 2));;             SKL; expect: 1.5
+imnida(yoohoo meany(7));;                SKL; expect: 7
+imnida(yoohoo meany(yoohoo dugtong(1, 1), 4));;    SKL; expect: 3

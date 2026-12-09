@@ -1,0 +1,2 @@
+SKL; an average of nothing has no value, so meany needs at least one argument
+yoohoo meany();;                         SKL; expect runtime error: meany needs at least 1 argument.

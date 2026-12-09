@@ -1,0 +1,4 @@
+SKL; tuodbala is random, so the test checks only what is always true about it
+ang flip = yoohoo tuodbala();;
+imnida(flip == omsim o flip == nonsince);;    SKL; expect: omsim
+imnida(tuodbala);;                             SKL; expect: <native fn tuodbala>

@@ -1,0 +1,4 @@
+SKL; a native is a value like a user function, so it prints and can be rebound
+imnida(dugtong);;                        SKL; expect: <native fn dugtong>
+ang average = meany;;
+imnida(yoohoo average(2, 4));;           SKL; expect: 3

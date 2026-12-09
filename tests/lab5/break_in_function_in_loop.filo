@@ -1,0 +1,7 @@
+SKL; a function body does not see the loop around it, so aynakatulog cannot break the caller's loop
+whiletch (omsim) {
+  avisala stop() {
+    aynakatulog;;                        SKL; expect error: Can't use 'aynakatulog' outside a loop
+  }
+  aynakatulog;;
+}

@@ -1,0 +1,25 @@
+SKL; a function passed as an argument
+avisala twice(f, x) {
+  ohsimon yoohoo f(yoohoo f(x));;
+}
+avisala inc(x) {
+  ohsimon x + 1;;
+}
+imnida(yoohoo twice(inc, 5));;           SKL; expect: 7
+SKL; a function produced as a result, each keeping its own base
+avisala makeAdder(base) {
+  avisala add(x) {
+    ohsimon base + x;;
+  }
+  ohsimon add;;
+}
+avisala apply(f, x) {
+  ohsimon yoohoo f(x);;
+}
+ang addTwo = yoohoo makeAdder(2);;
+ang addTen = yoohoo makeAdder(10);;
+imnida(yoohoo apply(addTwo, 3));;        SKL; expect: 5
+imnida(yoohoo apply(addTen, 3));;        SKL; expect: 13
+imnida(yoohoo apply(addTwo, 3));;        SKL; expect: 5
+imnida(yoohoo twice(addTen, 1));;        SKL; expect: 21
+imnida(inc);;                            SKL; expect: <fn inc>

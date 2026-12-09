@@ -1,0 +1,45 @@
+SKL; Grade report: averages each student's quizzes, curves the average,
+SKL; and gives a letter grade, then counts how many passed.
+SKL; Run it with: ./run examples/grade_report.filo
+
+avisala letter(score) {
+    pwidi (score >= 90) { ohsimon "A";; }
+    piro (score >= 80) { ohsimon "B";; }
+    piro (score >= 70) { ohsimon "C";; }
+    piro (score >= 60) { ohsimon "D";; }
+    dipindi { ohsimon "F";; }
+}
+
+SKL; makeCurve builds a curve function that remembers its own bonus,
+SKL; and caps the result at 100
+avisala makeCurve(bonus) {
+    avisala curve(score) {
+        ang curved = score + bonus;;
+        pwidi (curved > 100) { ohsimon 100;; }
+        ohsimon curved;;
+    }
+    ohsimon curve;;
+}
+
+ang passed = 0;;
+
+SKL; curveFn is passed in, so the same report works with any curve
+avisala report(name, average, curveFn) {
+    ang final = yoohoo curveFn(average);;
+    imnida(name);;
+    imnida(final);;
+    imnida(yoohoo letter(final));;
+    pwidi (final >= 60) { passed = passed + 1;; }
+}
+
+ang plusFive = yoohoo makeCurve(5);;
+
+yoohoo report("Ana", yoohoo meany(85, 90, 95), plusFive);;
+yoohoo report("Ben", yoohoo meany(70, 65, 72), plusFive);;
+yoohoo report("Carlo", yoohoo meany(50, 48, 55), plusFive);;
+yoohoo report("Dana", yoohoo meany(97, 99, 98), plusFive);;
+
+imnida("Pumasa:");;
+imnida(passed);;
+imnida("Kabuuang puntos ni Ana:");;
+imnida(yoohoo dugtong(85, 90, 95));;

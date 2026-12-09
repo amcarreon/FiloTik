@@ -1,0 +1,6 @@
+SKL; the forda initializer lives in the loop's own scope, so i is gone after the loop
+forda (ang i = 0;; i < 2;; i = i + 1) {
+  imnida(i);;                            SKL; expect: 0
+                                         SKL; expect: 1
+}
+imnida(i);;                              SKL; expect runtime error: Undefined variable 'i'.
