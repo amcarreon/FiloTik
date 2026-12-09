@@ -69,18 +69,7 @@ class Evaluator {
 
             // the only place calls are checked, so user and native functions get the same rules
             case Call node:
-                // the callee first, then the arguments left to right, all in the caller's scope
-                final callee = _environment.get(node.name);
-                final arguments = [for (final argument in node.arguments) evaluate(argument)];
-
-                if (callee is! Callable) {
-                    throw RuntimeError(node.name, "Can only call functions.");
-                }
-                if (arguments.length != callee.arity) {
-                    throw RuntimeError(node.name, "Expected ${callee.arity} arguments but got ${arguments.length}.");
-                }
-
-                return callee.call(this, arguments);
+                return _evaluateCall(node);
                 
             case Input node:
                 final prompt = node.prompt;

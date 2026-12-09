@@ -1,0 +1,8 @@
+ang i = 0;;
+whiletch (i < 3) {
+  imnida(i);;
+  i = i + 1;;
+}
+SKL; expect: 0
+SKL; expect: 1
+SKL; expect: 2

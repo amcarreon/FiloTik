@@ -1,0 +1,5 @@
+avisala greet(name) {
+    imnida("Hello, " + name + "!");;
+}
+
+yoohoo greet("Alice");;    SKL; expect: Hello, Alice!
