@@ -1,0 +1,2 @@
+SKL; tuodbala takes no arguments, and the arity check applies to natives too
+yoohoo tuodbala(1);;                     SKL; expect runtime error: Expected 0 arguments but got 1.

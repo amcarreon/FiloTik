@@ -115,7 +115,22 @@ extension Fundamentals on Evaluator {
 // so a script can shadow them with its own ang or avisala of the same name
 Environment _globals() => Environment()
     ..define('dugtong', Dugtong())
-    ..define('meany', Meany());
+    ..define('meany', Meany())
+    ..define('tuodbala', Tuodbala());
+
+// tuodbala(): a coin flip, omsim or nonsince at random
+class Tuodbala implements Callable {
+  static final _random = Random();
+
+  @override
+  int get arity => 0;
+
+  @override
+  Object? call(Evaluator evaluator, List<Object?> args) => _random.nextBool();
+
+  @override
+  String toString() => '<native fn tuodbala>';
+}
 
 // dugtong(x1, x2, ...): the sum of every argument; dugtong() is 0
 class Dugtong implements Callable {
