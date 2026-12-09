@@ -1,0 +1,17 @@
+SKL; inc keeps the count from the makeCounter call that made it, even after that call returned
+avisala makeCounter() {
+  ang count = 0;;
+  avisala inc() {
+    count = count + 1;;
+    ohsimon count;;
+  }
+  ohsimon inc;;
+}
+ang counter = yoohoo makeCounter();;
+imnida(yoohoo counter());;               SKL; expect: 1
+imnida(yoohoo counter());;               SKL; expect: 2
+imnida(yoohoo counter());;               SKL; expect: 3
+SKL; a second call makes a fresh count, so the two counters do not share state
+ang other = yoohoo makeCounter();;
+imnida(yoohoo other());;                 SKL; expect: 1
+imnida(yoohoo counter());;               SKL; expect: 4

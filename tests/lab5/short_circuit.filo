@@ -1,0 +1,16 @@
+SKL; at skips its right side when the left is nonsince, o skips it when the left is omsim
+SKL; side() prints when it runs, so a skipped call shows up as a missing line
+avisala side() {
+  imnida("evaluated");;
+  ohsimon omsim;;
+}
+imnida(nonsince at yoohoo side());;      SKL; expect: nonsince
+imnida(omsim o yoohoo side());;          SKL; expect: omsim
+imnida(omsim at yoohoo side());;         SKL; expect: evaluated
+                                         SKL; expect: omsim
+SKL; "bad" + 1 is a runtime error, so these pass only if the right side is skipped
+imnida(nonsince at ("bad" + 1));;        SKL; expect: nonsince
+imnida(omsim o ("bad" + 1));;            SKL; expect: omsim
+SKL; logical operators give back omsim or nonsince, not the operand
+imnida(waley o "hello");;                SKL; expect: omsim
+imnida(1 at 2);;                         SKL; expect: omsim

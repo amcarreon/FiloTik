@@ -1,0 +1,13 @@
+SKL; the recursive call sits inside a pwidi, and each call gets its own n
+avisala fib(n) {
+  pwidi (n <= 1) { ohsimon n;; }
+  ohsimon yoohoo fib(n - 1) + yoohoo fib(n - 2);;
+}
+imnida(yoohoo fib(0));;                  SKL; expect: 0
+imnida(yoohoo fib(1));;                  SKL; expect: 1
+imnida(yoohoo fib(10));;                 SKL; expect: 55
+avisala factorial(n) {
+  pwidi (n == 0) { ohsimon 1;; }
+  ohsimon n * yoohoo factorial(n - 1);;
+}
+imnida(yoohoo factorial(5));;            SKL; expect: 120

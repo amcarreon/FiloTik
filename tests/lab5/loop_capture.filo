@@ -1,0 +1,15 @@
+SKL; the initializer i is one variable for the whole loop, so a closure sees its last value
+ang f = waley;;
+forda (ang i = 0;; i < 3;; i = i + 1) {
+  avisala show() { ohsimon i;; }
+  f = show;;
+}
+imnida(yoohoo f());;                     SKL; expect: 3
+SKL; a variable declared in the body is new each pass, so the closure keeps that pass's value
+ang g = waley;;
+forda (ang i = 0;; i < 3;; i = i + 1) {
+  ang j = i;;
+  avisala show() { ohsimon j;; }
+  g = show;;
+}
+imnida(yoohoo g());;                     SKL; expect: 2

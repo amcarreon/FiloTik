@@ -1,0 +1,11 @@
+SKL; greet reads the greeting where it was written (global), not the caller's local one
+ang greeting = "Hello";;
+avisala greet() {
+  imnida(greeting);;
+}
+avisala rude() {
+  ang greeting = "Go away";;
+  yoohoo greet();;
+}
+yoohoo rude();;                          SKL; expect: Hello
+yoohoo greet();;                         SKL; expect: Hello
