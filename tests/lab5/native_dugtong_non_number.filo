@@ -1,0 +1,2 @@
+SKL; dugtong only adds numbers, so a string argument is a runtime error
+yoohoo dugtong(1, "dalawa");;            SKL; expect runtime error: dugtong only takes numbers.
