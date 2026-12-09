@@ -277,6 +277,7 @@ Why `Object?`: Dart already gives one type that holds anything, with `?` admitti
 
 - Logical operators return: booleans (`omsim` or `nonsince`). Short-circuits logical OR `o` when the left side is already true, and the logical AND `at` when the left side is already false.
 - Dangling else binds to: cannot occur, `pwidi`, `piro`, and `dipindi` bodies must be blocks (`{ }`)
+- Conditions are checked top to bottom and only the first truthy branch runs; the conditions after it are never evaluated. With no matching branch and no `dipindi`, nothing runs and the program goes on to the next statement (`tests/lab5/conditional_branches.filo`).
 - Closure capture of a loop variable: shared. The initializer variable is in one scope for the whole for-loop, closures get the latest value of the variable every increment. For variables declared inside the loop body, it is new every iteration since the block of the loop body has a new scope at each iteration.
 - Loops: `whiletch` checks its condition before each pass, so a false condition runs the body zero times. `forda` is run directly, not desugared into `whiletch`, so `oops` (continue) still runs the increment. Its initializer lives in the loop's own scope and is gone after the loop.
 - `aynakatulog` and `oops` stop or skip only the innermost loop. They are legal only inside a loop body, and a function declared inside a loop does not count as inside it. Using them anywhere else is a syntax error found before running: `Can't use 'aynakatulog' outside a loop` (exit 65).
