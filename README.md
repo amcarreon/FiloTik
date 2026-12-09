@@ -280,9 +280,12 @@ Why `Object?`: Dart already gives one type that holds anything, with `?` admitti
 
 ## Native functions
 
+Both are defined in the global scope before the program runs, so a script can shadow them with its own `ang` or `avisala` of the same name. They take any number of arguments, so the arity check is skipped for them; each checks its own arguments instead.
+
 | Name | Arguments | Returns | Notes |
 |---|---|---|---|
-| [name] | [count and types] | [type] | [caveats] |
+| `dugtong` | any number, all numbers | number | the sum of the arguments; `yoohoo dugtong()` is `0`. A non-number argument is a runtime error: `dugtong only takes numbers.` |
+| `meany` | one or more, all numbers | number | the average of the arguments, so `yoohoo meany(1, 2)` is `1.5`. No arguments is a runtime error: `meany needs at least 1 argument.` A non-number is `meany only takes numbers.` |
 
 
 ## Errors and diagnostics

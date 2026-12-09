@@ -11,8 +11,8 @@ part 'fundamentals.dart';
 // walks the tree from the parser and returns values
 // waley = null, omsim/nonsince = bool, numbers = num, strings = String
 class Evaluator {
-    // determines scope
-    Environment _environment = Environment();
+    // determines scope; starts as the global scope, which already holds the natives
+    Environment _environment = _globals();
 
     Object? evaluate(Expression e) {
         switch (e) {

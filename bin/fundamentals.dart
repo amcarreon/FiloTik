@@ -97,18 +97,61 @@ extension Fundamentals on Evaluator {
       if (callee is! Callable) {
           throw RuntimeError(node.name, "Can only call functions.");
       }
-      if (arguments.length != callee.arity) {
+      // arity -1 (variadic natives) skips the count check
+      if (callee.arity >= 0 && arguments.length != callee.arity) {
           throw RuntimeError(node.name, "Expected ${callee.arity} arguments but got ${arguments.length}.");
       }
 
-      return callee.call(this, arguments);
+      try {
+          return callee.call(this, arguments);
+      } on ArgumentError catch (e) {
+          throw RuntimeError(node.name, '${e.message}');
+      }
     }
+}
 
-  // NATIVE FUNCTIONS
-  // TODO: at least two Callables written in Dart (a clock, and a type query),
-  // defined in the global environment before any user code runs
+// NATIVE FUNCTIONS
+// written in Dart and defined in the global scope before any user code runs,
+// so a script can shadow them with its own ang or avisala of the same name
+Environment _globals() => Environment()
+    ..define('dugtong', Dugtong())
+    ..define('meany', Meany());
 
+// dugtong(x1, x2, ...): the sum of every argument; dugtong() is 0
+class Dugtong implements Callable {
+  @override
+  int get arity => -1;
 
+  @override
+  Object? call(Evaluator evaluator, List<Object?> args) => _sumNumbers('dugtong', args);
+
+  @override
+  String toString() => '<native fn dugtong>';
+}
+
+// meany(x1, x2, ...): the average of every argument, needs at least one
+class Meany implements Callable {
+  @override
+  int get arity => -1;
+
+  @override
+  Object? call(Evaluator evaluator, List<Object?> args) {
+      if (args.isEmpty) throw ArgumentError('meany needs at least 1 argument.');
+      return _sumNumbers('meany', args) / args.length;
+  }
+
+  @override
+  String toString() => '<native fn meany>';
+}
+
+// shared by both natives so the number check is written once
+num _sumNumbers(String name, List<Object?> args) {
+  num total = 0;
+  for (final arg in args) {
+      if (arg is! num) throw ArgumentError('$name only takes numbers.');
+      total += arg;
+  }
+  return total;
 }
 
 // control flows
@@ -158,15 +201,3 @@ class UserFunction implements Callable {
   @override
   String toString() => '<fn ${declaration.name.lexeme}>';
 }
-
-
-// class NativeClock implements Callable {
-//   // TODO: 
-//   /*
-//   NativeClock implements Callable:
-//       function arity(): return 0
-//       function call(interpreter, arguments):
-//           return currentTimeInSeconds()      // host language does the work
-
-//   */
-// }
